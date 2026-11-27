@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Каталог заказов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 12px 12px 104px;
+      background: #121417;
+      color: #f3f5f7;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 4px 0 12px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      border: 1px solid #2b303a;
+      background: #1c2026;
+      color: #e5e9f0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    .tab.active {
+      background: #2b82f6;
+      border-color: #2b82f6;
+      color: #fff;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .card {
+      background: #1b1f26;
+      border: 1px solid #2a303c;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #242a34;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9aa5b4;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .price {
+      font-size: 13px;
+      color: #60a5fa;
+      margin-bottom: 6px;
+    }
+    .no-return-note {
+      font-size: 11px;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #2b3240;
+      color: #fff;
+    }
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .qty {
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+    .return-btn {
+      margin-top: 6px;
+      width: 100%;
+      border: 1px solid #4b5563;
+      background: #242933;
+      color: #f3f4f6;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .return-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #171a21;
+      border-top: 1px solid #2c3340;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+    .summary {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .checkout-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #1b1f26;
+      border: 1px solid #2e3646;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #333b4d;
+      background: #12151b;
+      color: #fff;
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-cancel {
+      flex: 1;
+      background: #2b3240;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-send {
+      flex: 2;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1>Каталог заказов</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="bottom-bar">
+    <div class="summary">
+      <div>Позиций: <strong id="totalCount">0</strong></div>
+      <div>Итого: <strong id="totalSum">0</strong> сум</div>
+    </div>
+    <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
+  </div>
+
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <h2>Оформление заказа</h2>
+      <div class="field">
+        <label for="companyInput">Название фирмы / точки *</label>
+        <input type="text" id="companyInput" placeholder="Например: Маркет №3" />
+      </div>
+      <div class="field">
+        <label for="phoneInput">Номер телефона *</label>
+        <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67" />
+      </div>
+      <div id="orderPreview" style="font-size: 12px; color: #cbd5e1; max-height: 150px; overflow-y: auto; white-space: pre-line; background: #12151b; padding: 8px; border-radius: 8px;"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeCheckoutBtn">Назад</button>
+        <button class="btn-send" id="confirmSendBtn">Отправить заказ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BOT_TOKEN = "7947644394:AAFLJeL7bAjiWk160cXwr6t-uz7TEgSQC9s";
+    const ADMIN_CHAT_ID = "7055963131";
+    const TELEGRAM_USERNAME = ""; // Опционально: username без @, если нужно дополнительно открыть чат
+
+    const CATALOG = {
+      "Сосиски кг": [
+        { id: "skg_2", name: "Куринные (за кг)", price: 37600, photo: "", returnable: true },
+        { id: "skg_3", name: "Тигр (за кг)", price: 39300, photo: "", returnable: true },
+        { id: "skg_4", name: "Сарделька (за кг)", price: 42500, photo: "", returnable: true },
+        { id: "skg_5", name: "Молочные ТК (за кг)", price: 43200, photo: "", returnable: true },
+        { id: "skg_6", name: "Полосатый (за кг)", price: 44900, photo: "", returnable: true },
+        { id: "skg_7", name: "Охотничьи ГАЗ Афсона (за кг)", price: 55600, photo: "", returnable: true },
+        { id: "skg_8", name: "Охотничьи Афсона в/у (за кг)", price: 55600, photo: "", returnable: true },
+        { id: "skg_9", name: "Молочные Атабеков (за кг)", price: 71700, photo: "", returnable: true }
+      ],
+      "Сосиски": [
+        { id: "sos_1", name: "Хот-Дог Кэнадискый", price: 11300, photo: "", returnable: true },
+        { id: "sos_2", name: "Охотничьи", price: 11340, photo: "", returnable: true },
+        { id: "sos_3", name: "Чиккен", price: 14200, photo: "", returnable: true },
+        { id: "sos_4", name: "Атабеков Canada", price: 25100, photo: "", returnable: true },
+        { id: "sos_5", name: "Hot Dog America", price: 25900, photo: "", returnable: true },
+        { id: "sos_6", name: "Сыром Атабеков", price: 27800, photo: "", returnable: true },
+        { id: "sos_7", name: "Бир Зумда", price: 29400, photo: "", returnable: true },
+        { id: "sos_8", name: "С Сыром", price: 30640, photo: "", returnable: true },
+        { id: "sos_9", name: "Для завтрака", price: 32500, photo: "", returnable: true },
+        { id: "sos_10", name: "Пиканто", price: 35300, photo: "", returnable: true },
+        { id: "sos_11", name: "Молочные Атабеков 0.5 кг", price: 35850, photo: "", returnable: true },
+        { id: "sos_12", name: "Сарделька Рикко", price: 45720, photo: "", returnable: true },
+        { id: "sos_13", name: "Сарделька 1.1 кг", price: 46750, photo: "", returnable: true },
+        { id: "sos_14", name: "Венские Пирамида", price: 47100, photo: "", returnable: true },
+        { id: "sos_15", name: "Молочные Атабеков 0.7 кг", price: 50190, photo: "", returnable: true },
+        { id: "sos_16", name: "Егерские Атабеков", price: 53340, photo: "", returnable: true },
+        { id: "sos_17", name: "Егерские Газ", price: 53340, photo: "", returnable: true },
+        { id: "sos_18", name: "Рикко", price: 55020, photo: "", returnable: true }
+      ],
+      "Копчёные": [
+        { id: "kop_1", name: "Лаззат Б1", price: 11800, photo: "", returnable: true },
+        { id: "kop_2", name: "Краковская Афсона", price: 14190, photo: "", returnable: true },
+        { id: "kop_3", name: "Манзур Б1 0.5 кг", price: 14800, photo: "", returnable: false },
+        { id: "kop_4", name: "Манзур Б1 0.6 кг", price: 19200, photo: "", returnable: false },
+        { id: "kop_5", name: "Австрийский", price: 22200, photo: "", returnable: true },
+        { id: "kop_6", name: "Невская Афсона", price: 23900, photo: "", returnable: true },
+        { id: "kop_7", name: "Милано", price: 27300, photo: "", returnable: true },
+        { id: "kop_8", name: "Турист", price: 28150, photo: "", returnable: true },
+        { id: "kop_9", name: "Крак Банан (шт.)", price: 7090, photo: "", returnable: true },
+        { id: "kop_10", name: "Атабеков Favorit", price: 38800, photo: "", returnable: true },
+        { id: "kop_11", name: "Атабеков А.А", price: 54000, photo: "", returnable: true },
+        { id: "kop_12", name: "Крак ТК Говяжий", price: 67300, photo: "", returnable: true },
+        { id: "kop_13", name: "Атабеков Аристократ", price: 88850, photo: "", returnable: true },
+        { id: "kop_14", name: "Афсона копченный штучный", price: 25900, photo: "", returnable: true }
+      ],
+      "Килограммовые": [
+        { id: "kg_1", name: "Городская Афсона", price: 36500, photo: "", returnable: true },
+        { id: "kg_2", name: "Милано 55", price: 37840, photo: "", returnable: true },
+        { id: "kg_3", name: "Сервелат ТК", price: 39840, photo: "", returnable: true },
+        { id: "kg_4", name: "Сервалат Афсона", price: 47500, photo: "", returnable: true },
+        { id: "kg_5", name: "Пукон", price: 47700, photo: "", returnable: true },
+        { id: "kg_6", name: "Афсона 65", price: 48600, photo: "", returnable: true },
+        { id: "kg_7", name: "Московский Атабеков", price: 50280, photo: "", returnable: true },
+        { id: "kg_8", name: "Salame ТК", price: 53800, photo: "", returnable: true },
+        { id: "kg_9", name: "Севимли", price: 54160, photo: "", returnable: true },
+        { id: "kg_10", name: "Салями Афсона", price: 54400, photo: "", returnable: true },
+        { id: "kg_11", name: "Батон Афсона", price: 55900, photo: "", returnable: true },
+        { id: "kg_12", name: "Ташкент Сервелат ТК", price: 59600, photo: "", returnable: true },
+        { id: "kg_13", name: "Зернистый Атабеков", price: 61860, photo: "", returnable: true },
+        { id: "kg_14", name: "Астория Атабеков", price: 61920, photo: "", returnable: true },
+        { id: "kg_15", name: "Шедевр М", price: 63750, photo: "", returnable: true },
+        { id: "kg_16", name: "Салями Атабеков", price: 67040, photo: "", returnable: true },
+        { id: "kg_17", name: "Говяжая ТК 65", price: 67700, photo: "", returnable: true },
+        { id: "kg_18", name: "Столичная", price: 68760, photo: "", returnable: true },
+        { id: "kg_19", name: "Салями Афсона", price: 69160, photo: "", returnable: true },
+        { id: "kg_20", name: "Шедевр Атабеков 1 кг", price: 73200, photo: "", returnable: true },
+        { id: "kg_21", name: "Асл Сервелат Атабеков", price: 90240, photo: "", returnable: true },
+        { id: "kg_22", name: "Атабеков ПК 65", price: 94600, photo: "", returnable: true },
+        { id: "kg_23", name: "Атабеков Саёхат", price: 114010, photo: "", returnable: true },
+        { id: "kg_24", name: "Пукон Атабеков", price: 136080, photo: "", returnable: true },
+        { id: "kg_25", name: "Шедевр Атабеков 2.5 кг", price: 183000, photo: "", returnable: true }
+      ],
+      "Докторские": [
+        { id: "dok_1", name: "Докторская Повор Афс Тико", price: 17500, photo: "", returnable: true },
+        { id: "dok_2", name: "Для салатов Б1", price: 22200, photo: "", returnable: true },
+        { id: "dok_3", name: "Доктор Б1", price: 24100, photo: "", returnable: true },
+        { id: "dok_4", name: "Докторская", price: 27360, photo: "", returnable: true },
+        { id: "dok_5", name: "Докторская Повор Афс", price: 35000, photo: "", returnable: true },
+        { id: "dok_6", name: "Докторская Роял", price: 35460, photo: "", returnable: true },
+        { id: "dok_7", name: "Особая Докторская Атабеков", price: 36950, photo: "", returnable: true },
+        { id: "dok_8", name: "Элитная Атабеков 0.5 кг", price: 38350, photo: "", returnable: true },
+        { id: "dok_9", name: "Докторская Домик", price: 41000, photo: "", returnable: true },
+        { id: "dok_10", name: "Атабеков Экстра 0.5 кг", price: 41000, photo: "", returnable: true },
+        { id: "dok_11", name: "Докторская по традиции", price: 42200, photo: "", returnable: true },
+        { id: "dok_12", name: "Атабеков Особая 0.9 кг", price: 66510, photo: "", returnable: true },
+        { id: "dok_13", name: "Элитная Атабеков 0.9 кг", price: 69030, photo: "", returnable: true },
+        { id: "dok_14", name: "Атабеков Экстра 0.9 кг", price: 73800, photo: "", returnable: true }
+      ],
+      "Для завтрака": [
+        { id: "zav_1", name: "Для Завтрака Граф 0.5 кг", price: 13600, photo: "", returnable: true },
+        { id: "zav_2", name: "Для завтрака Афсона Мега Тико", price: 15600, photo: "", returnable: true },
+        { id: "zav_3", name: "Для завтрака М 0.5 кг", price: 19650, photo: "", returnable: true },
+        { id: "zav_4", name: "Для Завтрака Граф 0.9 кг", price: 24480, photo: "", returnable: true },
+        { id: "zav_5", name: "Для завтрака Афсона Мега", price: 31200, photo: "", returnable: true },
+        { id: "zav_6", name: "Для завтрака М 0.9 кг", price: 35370, photo: "", returnable: true }
+      ],
+      "Сыры и тушёнка": [
+        { id: "syr_1", name: "Сыр Холланд", price: 9260, photo: "", returnable: true },
+        { id: "syr_2", name: "Сыр Караван Вак", price: 24900, photo: "", returnable: true },
+        { id: "syr_3", name: "Сыр Караван", price: 48600, photo: "", returnable: true },
+        { id: "syr_4", name: "Тушёнка Атабеков", price: 51500, photo: "", returnable: true },
+        { id: "syr_5", name: "Сыр Фирменный", price: 55600, photo: "", returnable: true },
+        { id: "syr_6", name: "Сыр Сливичный", price: 57000, photo: "", returnable: true }
+      ],
+      "Деликатесы": [
+        { id: "del_1", name: "Ден Ночь", price: 26100, photo: "", returnable: true },
+        { id: "del_2", name: "Рулет Мясной", price: 33050, photo: "", returnable: true },
+        { id: "del_3", name: "Индейка Слиток Афсона", price: 52200, photo: "", returnable: true },
+        { id: "del_4", name: "Курица с Зирой", price: 62300, photo: "", returnable: true },
+        { id: "del_5", name: "Филе Индейки Чупс", price: 70700, photo: "", returnable: true },
+        { id: "del_6", name: "Индейка Слиток Атабеков", price: 82700, photo: "", returnable: true },
+        { id: "del_7", name: "Тил в/к", price: 160800, photo: "", returnable: true },
+        { id: "del_8", name: "Тил Слитка", price: 162000, photo: "", returnable: true },
+        { id: "del_9", name: "Кази Афсона", price: 233700, photo: "", returnable: true },
+        { id: "del_10", name: "Той Тараш", price: 3876000, photo: "", returnable: true },
+        { id: "del_11", name: "Кази Атабеков", price: 3876000, photo: "", returnable: true },
+        { id: "del_12", name: "Индейка слиток Афсона 0.3", price: 52200, photo: "", returnable: true },
+        { id: "del_13", name: "Золотой рулет (за кг, выход 0.8)", price: 70700, photo: "", returnable: true },
+        { id: "del_14", name: "Деликатес", price: 50000, photo: "", returnable: true }
+      ]
+    };
+
+    const categories = Object.keys(CATALOG);
+    let activeCategory = categories[0];
+    const cart = {}; // { [id]: { item, qty, returnedQty } }
+
+    function isReturnAllowed(item) {
+      if (item.returnable === false) return false;
+      const lowerName = item.name.toLowerCase();
+      if (lowerName.includes("манзур") || lowerName.includes("нарез")) return false;
+      return true;
+    }
+
+    function formatSum(num) {
+      return Number(num || 0).toLocaleString("ru-RU").replace(/,/g, " ");
+    }
+
+    function ensureCartEntry(item) {
+      if (!cart[item.id]) {
+        cart[item.id] = { item, qty: 0, returnedQty: 0 };
+      }
+      return cart[item.id];
+    }
+
+    function changeQty(item, delta) {
+      const entry = ensureCartEntry(item);
+      const nextQty = entry.qty + delta;
+      if (nextQty < 0) return;
+      entry.qty = nextQty;
+      renderGrid();
+      updateSummary();
+    }
+
+    function returnOneItem(item) {
+      if (!isReturnAllowed(item)) {
+        alert("На Манзур и нарезанные позиции возврат недоступен.");
+        return;
+      }
+      const entry = ensureCartEntry(item);
+      entry.returnedQty += 1;
+      renderGrid();
+      updateSummary();
+    }
+
+    function updateSummary() {
+      let totalCount = 0;
+      let netSum = 0;
+
+      Object.values(cart).forEach(({ item, qty, returnedQty }) => {
+        totalCount += qty;
+        const effectiveReturn = isReturnAllowed(item) ? returnedQty : 0;
+        netSum += qty * item.price - effectiveReturn * item.price;
+      });
+
+      document.getElementById("totalCount").textContent = totalCount;
+      document.getElementById("totalSum").textContent = formatSum(netSum);
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderTabs();
+          renderGrid();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderGrid() {
+      const gridEl = document.getElementById("grid");
+      gridEl.innerHTML = "";
+      const items = CATALOG[activeCategory] || [];
+
+      items.forEach((item) => {
+        const entry = cart[item.id] || { qty: 0, returnedQty: 0 };
+        const canReturn = isReturnAllowed(item);
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const photoBox = document.createElement("div");
+        photoBox.className = "photo-box";
+        if (item.photo && item.photo.trim() !== "") {
+          const img = document.createElement("img");
+          img.src = item.photo.trim();
+          img.alt = item.name;
+          img.onerror = () => {
+            photoBox.textContent = "Фото скоро";
+          };
+          photoBox.appendChild(img);
+        } else {
+          photoBox.textContent = "Фото скоро";
+        }
+
+        const title = document.createElement("div");
+        title.className = "title";
+        title.textContent = item.name;
+
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent = `${formatSum(item.price)} сум`;
+
+        card.appendChild(photoBox);
+        card.appendChild(title);
+        card.appendChild(price);
+
+        if (!canReturn) {
+          const note = document.createElement("div");
+          note.className = "no-return-note";
+          note.textContent = "Без возврата";
+          card.appendChild(note);
+        }
+
+        const controls = document.createElement("div");
+        controls.className = "controls";
+
+        const minusBtn = document.createElement("button");
+        minusBtn.className = "btn";
+        minusBtn.textContent = "−";
+        minusBtn.disabled = entry.qty <= 0;
+        minusBtn.onclick = () => changeQty(item, -1);
+
+        const qtySpan = document.createElement("span");
+        qtySpan.className = "qty";
+        qtySpan.textContent = entry.qty;
+
+        const plusBtn = document.createElement("button");
+        plusBtn.className = "btn";
+        plusBtn.textContent = "+";
+        plusBtn.onclick = () => changeQty(item, 1);
+
+        controls.appendChild(minusBtn);
+        controls.appendChild(qtySpan);
+        controls.appendChild(plusBtn);
+        card.appendChild(controls);
+
+        const retBtn = document.createElement("button");
+        retBtn.className = "return-btn";
+        retBtn.textContent = entry.returnedQty > 0
+          ? `Возврат: ${entry.returnedQty} шт.`
+          : "Оформить возврат";
+        retBtn.disabled = !canReturn;
+        retBtn.onclick = () => returnOneItem(item);
+        card.appendChild(retBtn);
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    function buildOrderDetails() {
+      const lines = [];
+      let totalNet = 0;
+
+      Object.values(cart).forEach(({ item, qty, returnedQty }) => {
+        if (qty > 0) {
+          lines.push(`• ${item.name}: ${qty} шт. (${formatSum(qty * item.price)} сум)`);
+        }
+        const effectiveReturn = isReturnAllowed(item) ? returnedQty : 0;
+        if (effectiveReturn > 0) {
+          lines.push(`↩ Возврат — ${item.name}: -${effectiveReturn} шт. (-${formatSum(effectiveReturn * item.price)} сум)`);
+        }
+        totalNet += qty * item.price - effectiveReturn * item.price;
+      });
+
+      return { lines, totalNet };
+    }
+
+    const modal = document.getElementById("checkoutModal");
+    const previewEl = document.getElementById("orderPreview");
+
+    document.getElementById("openCheckoutBtn").onclick = () => {
+      const { lines, totalNet } = buildOrderDetails();
+      if (lines.length === 0) {
+        alert("Выберите товары или позиции для возврата.");
+        return;
+      }
+      previewEl.textContent = `${lines.join("\n")}\n\nИтого к расчёту: ${formatSum(totalNet)} сум`;
+      modal.classList.add("open");
+    };
+
+    document.getElementById("closeCheckoutBtn").onclick = () => {
+      modal.classList.remove("open");
+    };
+
+    document.getElementById("confirmSendBtn").onclick = async () => {
+      const company = document.getElementById("companyInput").value.trim();
+      const phone = document.getElementById("phoneInput").value.trim();
+
+      if (company.length < 2) {
+        alert("Введите название фирмы или торговой точки.");
+        return;
+      }
+      if (phone.replace(/\D/g, "").length < 7) {
+        alert("Введите корректный номер телефона.");
+        return;
+      }
+
+      const { lines, totalNet } = buildOrderDetails();
+      const message =
+        `🆕 НОВЫЙ ЗАКАЗ (веб-каталог)\n` +
+        `🏢 Фирма: ${company}\n` +
+        `📞 Телефон: ${phone}\n\n` +
+        `${lines.join("\n")}\n\n` +
+        `💰 Итого к расчёту: ${formatSum(totalNet)} сум`;
+
+      const sendBtn = document.getElementById("confirmSendBtn");
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Отправка...";
+
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: ADMIN_CHAT_ID,
+            text: message
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.description || "Ошибка Telegram API");
+        }
+
+        Object.keys(cart).forEach((k) => delete cart[k]);
+        document.getElementById("companyInput").value = "";
+        document.getElementById("phoneInput").value = "";
+        modal.classList.remove("open");
+        renderGrid();
+        updateSummary();
+        alert("✅ Заказ успешно отправлен!");
+
+        if (TELEGRAM_USERNAME) {
+          window.open(`https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(message)}`, "_blank");
+        }
+      } catch (err) {
+        alert("Не удалось отправить заказ: " + err.message);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Отправить заказ";
+      }
+    };
+
+    renderTabs();
+    renderGrid();
+    updateSummary();
+  </script>
+</body>
+</html>
+

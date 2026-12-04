@@ -1,0 +1,96 @@
+from datetime import datetime, timedelta, timezone
+import time
+import requests
+
+BOT_TOKEN = "7947644394:AAFLJeL7bAjiWk160cXwr6t-uz7TEgSQC9s"
+CHAT_ID = "7055963131"  # Ваш чат/канал/группа для напоминаний
+
+# Время отправки по Узбекистану (UTC+5)
+REMINDER_TIME = "09:00"
+
+# Часовой пояс Узбекистана (UTC+5)
+UZ_TZ = timezone(timedelta(hours=5))
+
+# Тёплые, душевные напоминания с понедельника по субботу (0 = Пн ... 5 = Сб)
+UZ_REMINDERS = {
+    0: (
+        "Assalomu alaykum, qadrli hamkasb! 🌿\n\n"
+        "Yangi haftani yorqin kayfiyat va baraka bilan boshlaymiz! "
+        "Bugun dushanba — buyurtmalar, reja va mijozlar bilan ishlashda "
+        "sizga kuch, sabr va omad tilayman. Har bir ishingiz xayrli bo'lsin!"
+    ),
+    1: (
+        "Assalomu alaykum! ☀️\n\n"
+        "Seshanba tongi muborak bo'lsin! Bugun ham ishlaringiz ravon, "
+        "savdolaringiz barakali va kayfiyatingiz ko'tarinki o'tsin. "
+        "Kichik eslatma: bugungi buyurtma va murojaatlarni e'tibordan chetda qoldirmang."
+    ),
+    2: (
+        "Assalomu alaykum, mehnatsevar inson! ✨\n\n"
+        "Hafta o'rtasi — chorshanba ham yetib keldi. "
+        "Bugun o'zingizga g'amxo'rlik qilishni ham unutmang, "
+        "ishlaringizda esa aniqlik va fayz hamroh bo'lsin. Siz uddalaysiz!"
+    ),
+    3: (
+        "Assalomu alaykum! 🌸\n\n"
+        "Payshanba kuningiz xayrli va unumli o'tsin! "
+        "Hafta yakuniga yaqinlashyapmiz — bugungi rejalarni xotirjam, "
+        "lekin ishonch bilan amalga oshiraylik. Sizga baraka va xotirjamlik tilayman!"
+    ),
+    4: (
+        "Assalomu alaykum, qadrdonim! 🤲\n\n"
+        "Juma ayyomingiz muborak bo'lsin! Ushbu muqaddas kunda qalbingizga "
+        "xotirjamlik, xonadoningizga fayz-u baraka, ishlaringizga esa "
+        "ulug' muvaffaqiyat tilayman. Haftalik ishlarni chiroyli yakunlaylik!"
+    ),
+    5: (
+        "Assalomu alaykum! 🌻\n\n"
+        "Shanba kuningiz quvonch va barakaga to'la bo'lsin! "
+        "Haftaning so'nggi ish kunini ham ko'tarinki ruhda o'tkazaylik, "
+        "keyin esa yaqinlaringiz davrasida maroqli dam olishga tayyorlanamiz!"
+    ),
+}
+
+
+def send_telegram_message(text: str) -> bool:
+  url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+  try:
+    resp = requests.post(
+        url,
+        json={"chat_id": CHAT_ID, "text": text},
+        timeout=15,
+    )
+    data = resp.json()
+    if resp.ok and data.get("ok"):
+      return True
+    print("Ошибка Telegram API:", data)
+    return False
+  except Exception as e:
+    print("Ошибка сети при отправке:", e)
+    return False
+
+
+def main():
+  print("Планировщик напоминаний (Пн–Сб, UZ) запущен...")
+  last_sent_date = None
+
+  while True:
+    now_uz = datetime.now(UZ_TZ)
+    weekday = now_uz.weekday()  # 0 = Пн ... 5 = Сб, 6 = Вс
+    current_hm = now_uz.strftime("%H:%M")
+    today_str = now_uz.strftime("%Y-%m-%d")
+
+    if (
+        weekday in UZ_REMINDERS
+        and current_hm == REMINDER_TIME
+        and last_sent_date != today_str
+    ):
+      if send_telegram_message(UZ_REMINDERS[weekday]):
+        last_sent_date = today_str
+        print(f"[{today_str} {current_hm}] Отправлено напоминание за день {weekday}")
+
+    time.sleep(20)
+
+
+if __name__ == "__main__":
+  main()

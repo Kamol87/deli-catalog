@@ -6,7 +6,7 @@
   <title>Каталог заказов</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     body {
       font-family: Arial, sans-serif;
       margin: 0;
@@ -17,6 +17,31 @@
     h1 {
       font-size: 20px;
       margin: 4px 0 12px;
+    }
+    .reminder-box {
+      display: none;
+      background: #182232;
+      border: 1px solid #3b82f6;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+    .reminder-text {
+      white-space: pre-line;
+      margin-bottom: 8px;
+    }
+    .reminder-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .tabs {
       display: flex;
@@ -236,6 +261,12 @@
 </head>
 <body>
   <h1>Каталог заказов</h1>
+
+  <div class="reminder-box" id="reminderBox">
+    <div class="reminder-text" id="reminderText"></div>
+    <button class="reminder-btn" id="copyReminderBtn">Скопировать напоминание</button>
+  </div>
+
   <div class="tabs" id="tabs"></div>
   <div class="grid" id="grid"></div>
 
@@ -270,6 +301,44 @@
     const BOT_TOKEN = "7947644394:AAFLJeL7bAjiWk160cXwr6t-uz7TEgSQC9s";
     const ADMIN_CHAT_ID = "7055963131";
     const TELEGRAM_USERNAME = "";
+
+    const CATALOG_URL = "https://kamol87.github.io/deli-catalog/";
+    const PHONE_TEXT = "+998333988790 (Kamol)";
+
+    // Ключи JS getDay(): 1 = Понедельник ... 6 = Суббота (0 = Воскресенье — скрыто)
+    const UZ_REMINDERS_BY_DAY = {
+      1: `Assalomu alaykum, hurmatli hamkor! Yangi hafta barakali va fayzli kelsin. Bugun buyurtmalar qabuli ochiq — siz uchun eng saralangan mahsulotlarni tayyorlab qo‘ydik. Katalogga kirib, o‘zingizga qulay buyurtma qoldiring: ${CATALOG_URL}\n\nHar doim xizmatingizdamiz: ${PHONE_TEXT}.`,
+      2: `Assalomu alaykum, hurmatli hamkor! Kuningiz xayrli va mazmunli o‘tsin. Do‘koningiz rastalari doim to‘la va xaridorlaringiz mamnun bo‘lishi uchun bugungi buyurtmani birga rejalashtiramiz. Katalog shu yerda: ${CATALOG_URL}\n\nBir og‘iz yozing yoki qo‘ng‘iroq qiling, bajonidil yordam beramiz: ${PHONE_TEXT}.`,
+      3: `Assalomu alaykum, hurmatli hamkor! Hafta o‘rtasida ham sizga eng yaxshi kayfiyat va baraka tilaymiz. Bugungi buyurtmangizni kutib qolamiz — katalogda barcha pozitsiyalar sizni kutmoqda: ${CATALOG_URL}\n\nSavol yoki taklif bo‘lsa, bemalol bog‘laning: ${PHONE_TEXT}.`,
+      4: `Assalomu alaykum, hurmatli hamkor! Bugungi kuningiz quvonch va muvaffaqiyatga boy bo‘lsin. Qoldiqlar kamayib qolmasligi uchun bugungi buyurtmani qulay vaqtda rasmiylashtirib qo‘ying. Katalog havolasi: ${CATALOG_URL}\n\nSiz bilan ishlash biz uchun quvonch: ${PHONE_TEXT}.`,
+      5: `Assalomu alaykum, hurmatli hamkor! Juma ayyomingiz muborak bo‘lsin, xonadoningizga tinchlik va fayz tilaymiz. Bugungi buyurtmalarni ham mehr bilan qabul qilamiz — katalog orqali oson tanlab yuborishingiz mumkin: ${CATALOG_URL}\n\nAloqada bo‘lamiz: ${PHONE_TEXT}.`,
+      6: `Assalomu alaykum, hurmatli hamkor! Haftani chiroyli yakunlaymiz — ishonchingiz va hamkorligingiz uchun chin dildan rahmat. Bugungi buyurtmangizni katalogda qoldirishingiz mumkin: ${CATALOG_URL}\n\nYakshanba dam olish, bugun esa sizning xizmatingizdamiz: ${PHONE_TEXT}.`
+    };
+
+    (function initDailyReminderBanner() {
+      const day = new Date().getDay();
+      const reminderText = UZ_REMINDERS_BY_DAY[day];
+      if (!reminderText) return;
+
+      const box = document.getElementById("reminderBox");
+      const textEl = document.getElementById("reminderText");
+      const btn = document.getElementById("copyReminderBtn");
+
+      textEl.textContent = reminderText;
+      box.style.display = "block";
+
+      btn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(reminderText);
+          btn.textContent = "Скопировано";
+          setTimeout(() => {
+            btn.textContent = "Скопировать напоминание";
+          }, 1500);
+        } catch (e) {
+          alert("Скопируйте текст вручную из блока выше.");
+        }
+      };
+    })();
 
     const CATALOG = {
       "Сосиски кг": [

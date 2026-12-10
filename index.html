@@ -92,6 +92,8 @@
       color: #9aa5b4;
       font-size: 13px;
       margin-bottom: 8px;
+      cursor: zoom-in;
+      position: relative;
     }
     .photo-box img {
       width: 100%;
@@ -115,6 +117,17 @@
       color: #34d399;
       margin-bottom: 6px;
       line-height: 1.3;
+    }
+    .promo-badge {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 8px;
     }
     .no-return-note {
       font-size: 11px;
@@ -263,6 +276,76 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+    /* Модалка увеличенного фото */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .lightbox-backdrop.open {
+      display: flex;
+    }
+    .lightbox-card {
+      width: 100%;
+      max-width: 460px;
+      background: #1b1f26;
+      border: 1px solid #333c4d;
+      border-radius: 14px;
+      padding: 12px;
+      position: relative;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(18, 20, 23, 0.85);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .lightbox-img-wrap {
+      width: 100%;
+      max-height: 62vh;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #121417;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lightbox-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .lightbox-meta {
+      font-size: 13px;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+    .lightbox-promo {
+      font-size: 12px;
+      color: #fcd34d;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -300,6 +383,16 @@
         <button class="btn-cancel" id="closeCheckoutBtn">Назад</button>
         <button class="btn-send" id="confirmSendBtn">Отправить заказ</button>
       </div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="lightboxModal">
+    <div class="lightbox-card" onclick="event.stopPropagation()">
+      <button class="lightbox-close" id="closeLightboxBtn" aria-label="Закрыть">×</button>
+      <div class="lightbox-img-wrap" id="lightboxImgWrap"></div>
+      <div class="lightbox-title" id="lightboxTitle"></div>
+      <div class="lightbox-meta" id="lightboxMeta"></div>
+      <div class="lightbox-promo" id="lightboxPromo"></div>
     </div>
   </div>
 
@@ -352,6 +445,7 @@
     })();
 
     // Если указан outputKg (выход в кг), цена за 1 шт./выход рассчитывается как Math.round(price * outputKg).
+    // promo — вкусная рекомендация снизу карточки для выделенных позиций.
     const CATALOG = {
       "Сосиски кг": [
         { id: "skg_2", name: "Куринные (за кг)", price: 37600, photo: "kuriniy.jpg", returnable: true },
@@ -389,7 +483,7 @@
         { id: "kop_2", name: "Краковская Афсона", price: 14190, photo: "krak.jpg", returnable: true },
         { id: "kop_3", name: "Манзур Б1 0.5 кг", price: 14800, photo: "man.jpg", returnable: false },
         { id: "kop_4", name: "Манзур Б1 0.6 кг", price: 19200, photo: "man.jpg", returnable: false },
-        { id: "kop_15", name: "Баварский", price: 17200, photo: "bav.jpg", returnable: true },
+        { id: "kop_15", name: "Баварский", price: 17200, photo: "Bav.jpg", returnable: true },
         { id: "kop_5", name: "Австрийский", price: 22200, photo: "avstr.jpg", returnable: true },
         { id: "kop_6", name: "Невская Афсона", price: 23900, photo: "new.jpg", returnable: true },
         { id: "kop_7", name: "Милано", price: 27300, photo: "mila.jpg", returnable: true },
@@ -399,7 +493,7 @@
         { id: "kop_11", name: "Атабеков А.А", price: 54000, photo: "aslp.jpg", returnable: true },
         { id: "kop_12", name: "Крак ТК Говяжий (за кг 67300, выход 200 г, шт.)", price: 13460, photo: "tkkrak.jpg", returnable: true },
         { id: "kop_13", name: "Атабеков Аристократ", price: 88850, photo: "aris.jpg", returnable: true },
-        { id: "kop_14", name: "Афсона", price: 25900, photo: "koko.jpg", returnable: true }
+        { id: "kop_14", name: "Афсона", price: 25900, photo: "koko.jpg", promo: "🔥 Хит продаж — берут на каждый стол", returnable: true }
       ],
       "Килограммовые": [
         { id: "kg_1", name: "Городская Афсона (за кг, выход 0.8)", price: 29200, photo: "gor.jpg", returnable: true },
@@ -415,19 +509,19 @@
         { id: "kg_11", name: "Батон Афсона", price: 55900, photo: "baton.jpg", returnable: true },
         { id: "kg_12", name: "Ташкент Сервелат ТК", price: 59600, photo: "afsset.jpg", returnable: true },
         { id: "kg_13", name: "Зернистый Атабеков (за кг 61860, выход 0.6)", price: 37116, photo: "zern.jpg", returnable: true },
-        { id: "kg_14", name: "Астория Атабеков (выход 0.8)", price: 61920, photo: "astor.jpg", returnable: true },
+        { id: "kg_14", name: "Астория Атабеков (выход 0.8)", price: 61920, photo: "astor.jpg", promo: "💛 Любимый среди наших гостей — нежный копчёный вкус", returnable: true },
         { id: "kg_15", name: "Шедевр М (за кг 42500, выход 1.5 кг)", price: 63750, photo: "shed.jpg", returnable: true },
-        { id: "kg_16", name: "Салями Атабеков (выход 0.8)", price: 67040, photo: "salata.jpg", returnable: true },
+        { id: "kg_16", name: "Салями Атабеков (выход 0.8)", price: 67040, photo: "salata.jpg", promo: "⭐ Популярный — насыщенный пряный аромат", returnable: true },
         { id: "kg_17", name: "Говяжая ТК 65", price: 67700, photo: "gov.jpg", returnable: true },
         { id: "kg_18", name: "Столичная (за кг 38200, выход 1.8)", price: 68760, photo: "stolic.jpg", returnable: true },
-        { id: "kg_20", name: "Шедевр Атабеков 1 кг", price: 73200, photo: "shedata.jpg", returnable: true },
+        { id: "kg_20", name: "Шедевр Атабеков 1 кг", price: 73200, photo: "shedata.jpg", promo: "❤️ Мой любимый — сочный и по-настоящему мясной", returnable: true },
         { id: "kg_21", name: "Асл Сервелат Атабеков", price: 90240, photo: "baton.jpg", returnable: true },
-        { id: "kg_22", name: "Атабеков ПК 65", price: 94600, photo: "pkata.jpg", returnable: true },
-        { id: "kg_23", name: "Сайёхат Атабеков (за кг 87700, выход 1.3)", price: 114010, photo: "sayoh.jpg", returnable: true },
+        { id: "kg_22", name: "Атабеков ПК 65", price: 94600, photo: "pkata.jpg", promo: "🏆 Хит продаж — классика, которую берут снова", returnable: true },
+        { id: "kg_23", name: "Сайёхат Атабеков (за кг 87700, выход 1.3)", price: 114010, photo: "sayoh.jpg", promo: "🔥 Хит продаж — богатый вкус для особых случаев", returnable: true },
         { id: "kg_24", name: "Пукон Атабеков (за кг 97200, выход 1.2)", price: 116640, photo: "pukata.jpg", returnable: true },
-        { id: "kg_25", name: "Шедевр Атабеков 2.5 кг", price: 183000, photo: "shedata.jpg", returnable: true },
-        { id: "kg_26", name: "Атабеков 60 (за кг 85300, выход 1.2)", price: 85300, photo: "atabek60.jpg", outputKg: 1.2, returnable: true },
-        { id: "kg_27", name: "Охотничий Атабеков 0.7 (за кг 94100, выход 0.7)", price: 94100, photo: "ataoxota.jpg", outputKg: 0.7, returnable: true }
+        { id: "kg_25", name: "Шедевр Атабеков 2.5 кг", price: 183000, photo: "shedata.jpg", promo: "👨‍👩‍👧‍👦 Любимый среди наших гостей — выгодный батон для семьи", returnable: true },
+        { id: "kg_26", name: "Атабеков 60 (за кг 85300, выход 1.2)", price: 85300, photo: "atabek60.jpg", outputKg: 1.2, promo: "✨ Популярный — плотная текстура и отличный срез", returnable: true },
+        { id: "kg_27", name: "Охотничий Атабеков 0.7 (за кг 94100, выход 0.7)", price: 94100, photo: "ataoxota.jpg", outputKg: 0.7, promo: "❤️ Мой любимый — пикантный копчёный характер", returnable: true }
       ],
       "Докторские": [
         { id: "dok_1", name: "Докторская Повар Афсона (за кг 35000, выход 0.5)", price: 17500, photo: "povar.jpg", returnable: true },
@@ -436,13 +530,13 @@
         { id: "dok_15", name: "Докторская Граф (за кг 30400, выход 0.9)", price: 27360, photo: "dgraf.jpg", returnable: true },
         { id: "dok_5", name: "Докторская Повар Афсона (за кг 35000, выход 0.9)", price: 31500, photo: "povar.jpg", returnable: true },
         { id: "dok_6", name: "Докторская Роял (выход 0.9)", price: 35460, photo: "royal.jpg", returnable: true },
-        { id: "dok_7", name: "Особая Докторская (за кг 73900, выход 0.5)", price: 36950, photo: "osob.jpg", returnable: true },
-        { id: "dok_8", name: "Элитная Атабеков (за кг 76700, выход 0.5)", price: 38350, photo: "elit.jpg", returnable: true },
+        { id: "dok_7", name: "Особая Докторская (за кг 73900, выход 0.5)", price: 36950, photo: "osob.jpg", promo: "💛 Любимый среди наших гостей — нежнейшая классика", returnable: true },
+        { id: "dok_8", name: "Элитная Атабеков (за кг 76700, выход 0.5)", price: 38350, photo: "elit.jpg", promo: "👑 Мой любимый — деликатный вкус высшего класса", returnable: true },
         { id: "dok_9", name: "Докторская Домик (за кг 41000, выход 0.9)", price: 36900, photo: "dom.jpg", returnable: true },
         { id: "dok_10", name: "Атабеков Экстра 0.5 кг", price: 41000, photo: "ekst.jpg", returnable: true },
         { id: "dok_11", name: "Докторская по традиции (за кг 42200, выход 0.9)", price: 37980, photo: "tradi.jpg", returnable: true },
-        { id: "dok_12", name: "Атабеков Особая (за кг 73900, выход 0.9)", price: 66510, photo: "osob.jpg", returnable: true },
-        { id: "dok_13", name: "Элитная Атабеков 0.9 кг", price: 69030, photo: "elit.jpg", returnable: true },
+        { id: "dok_12", name: "Атабеков Особая (за кг 73900, выход 0.9)", price: 66510, photo: "osob.jpg", promo: "🔥 Хит продаж — мягкий и чистый мясной вкус", returnable: true },
+        { id: "dok_13", name: "Элитная Атабеков 0.9 кг", price: 69030, photo: "elit.jpg", promo: "⭐ Популярный — выбирают ценители нежной варёнки", returnable: true },
         { id: "dok_14", name: "Атабеков Экстра 0.9 кг", price: 73800, photo: "ekst.jpg", returnable: true }
       ],
       "Для завтрака": [
@@ -454,28 +548,28 @@
         { id: "zav_6", name: "Для завтрака М (за кг 39300, выход 0.9)", price: 35370, photo: "zavm.jpg", returnable: true }
       ],
       "Сыры и тушёнка": [
-        { id: "syr_9", name: "Сыр Моцарелла (за кг 69600, выход 0.4)", price: 27840, photo: "masarel.jpg", unitWeightKg: 0.4, pricingMode: "fixed", returnable: true },
-        { id: "syr_1", name: "Сыр Холланд (за кг 46300, выход 0.2)", price: 9260, photo: "xollan.jpg", returnable: true },
-        { id: "syr_2", name: "Сыр Караван Вак", price: 24900, photo: "karav.jpg", returnable: true },
-        { id: "syr_3", name: "Сыр Караван", price: 48600, photo: "karav.jpg", returnable: true },
-        { id: "syr_4", name: "Тушёнка Атабеков", price: 51500, photo: "tushon.jpg", returnable: true },
-        { id: "syr_5", name: "Сыр Фирменный", price: 55600, photo: "firmen.jpg", returnable: true },
-        { id: "syr_6", name: "Сыр Сливичный", price: 57000, photo: "slivoch.jpg", returnable: true }
+        { id: "syr_9", name: "Сыр Моцарелла (за кг 69600, выход 0.4)", price: 27840, photo: "masarel.jpg", unitWeightKg: 0.4, pricingMode: "fixed", promo: "🧀 Популярный — тянется аппетитно и мягко", returnable: true },
+        { id: "syr_1", name: "Сыр Холланд (за кг 46300, выход 0.2)", price: 9260, photo: "xollan.jpg", promo: "💛 Любимый среди наших гостей — сливочный и приятный", returnable: true },
+        { id: "syr_2", name: "Сыр Караван Вак", price: 24900, photo: "karav.jpg", promo: "👍 Популярный — удобно брать в вакууме", returnable: true },
+        { id: "syr_3", name: "Сыр Караван", price: 48600, photo: "karav.jpg", promo: "🔥 Хит продаж — проверенный вкус на каждый день", returnable: true },
+        { id: "syr_4", name: "Тушёнка Атабеков", price: 51500, photo: "tushon.jpg", promo: "🍖 Мой любимый — наваристое мясо с душой", returnable: true },
+        { id: "syr_5", name: "Сыр Фирменный", price: 55600, photo: "firmen.jpg", promo: "⭐ Популярный — яркий фирменный вкус", returnable: true },
+        { id: "syr_6", name: "Сыр Сливичный", price: 57000, photo: "slivoch.jpg", promo: "❤️ Любимый среди наших гостей — нежное сливочное послевкусие", returnable: true }
       ],
       "Деликатесы": [
-        { id: "dok_4", name: "Ветчина Атабеков (за кг 92400, выход 0.8)", price: 73920, photo: "vet.png", unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
-        { id: "del_1", name: "Ден Ночь (за кг 52200, выход 0.5)", price: 26100, photo: "den.jpg", returnable: true },
-        { id: "del_2", name: "Рулет Мясной (за кг 66100, выход 0.5)", price: 33050, photo: "mrul.jpg", returnable: true },
-        { id: "del_3", name: "Индейка Слиток Афсона (за кг 52200, выход 0.3)", price: 15660, photo: "afindey.jpg", returnable: true },
-        { id: "del_4", name: "Курица с Зирой (за кг 62300, выход 0.6)", price: 37380, photo: "zirali.jpg", returnable: true },
-        { id: "del_5", name: "Филе Индейки (за кг 70700, выход 0.8)", price: 56560, photo: "fileind.jpg", returnable: true },
-        { id: "del_6", name: "Индейка Слиток Атабеков (за кг 82700, выход 0.5)", price: 82700, photo: "sata.jpg", outputKg: 0.5, returnable: true },
-        { id: "del_7", name: "Тил в/к", price: 160800, photo: "till.jpg", returnable: true },
-        { id: "del_8", name: "Тил Слитка (за кг 188800, выход 0.7)", price: 132160, photo: "tilslit.jpg", returnable: true },
-        { id: "del_9", name: "Кази Афсона", price: 233700, photo: "qaziafs.jpg", returnable: true },
-        { id: "del_10", name: "Той Тараш", price: 387600, photo: "toytar.jpg", returnable: true },
-        { id: "del_11", name: "Кази Атабеков", price: 387600, photo: "qaziat.jpg", returnable: true },
-        { id: "del_13", name: "Золотой рулет (за кг, выход 0.8)", price: 70700, photo: "zolrul.jpg", returnable: true }
+        { id: "dok_4", name: "Ветчина Атабеков (за кг 92400, выход 0.8)", price: 73920, photo: "vet.png", unitWeightKg: 0.8, pricingMode: "fixed", promo: "💛 Любимый среди наших гостей — сочная и ароматная", returnable: true },
+        { id: "del_1", name: "Ден Ночь (за кг 52200, выход 0.5)", price: 26100, photo: "den.jpg", promo: "✨ Популярный — эффектный срез и яркий вкус", returnable: true },
+        { id: "del_2", name: "Рулет Мясной (за кг 66100, выход 0.5)", price: 33050, photo: "mrul.jpg", promo: "❤️ Мой любимый — аппетитный домашний рулет", returnable: true },
+        { id: "del_3", name: "Индейка Слиток Афсона (за кг 52200, выход 0.3)", price: 15660, photo: "afindey.jpg", promo: "👍 Популярный — лёгкое и нежное мясо индейки", returnable: true },
+        { id: "del_4", name: "Курица с Зирой (за кг 62300, выход 0.6)", price: 37380, photo: "zirali.jpg", promo: "🌿 Любимый среди наших гостей — душистая зира и сочность", returnable: true },
+        { id: "del_5", name: "Филе Индейки (за кг 70700, выход 0.8)", price: 56560, photo: "fileind.jpg", promo: "⭐ Популярный — чистое филе для сытных закусок", returnable: true },
+        { id: "del_6", name: "Индейка Слиток Атабеков (за кг 82700, выход 0.5)", price: 82700, photo: "sata.jpg", outputKg: 0.5, promo: "🔥 Хит продаж — нежнейший слиток от Атабеков", returnable: true },
+        { id: "del_7", name: "Тил в/к", price: 160800, photo: "till.jpg", promo: "👑 Популярный — изысканный деликатес горячего копчения", returnable: true },
+        { id: "del_8", name: "Тил Слитка (за кг 188800, выход 0.7)", price: 132160, photo: "tilslit.jpg", promo: "❤️ Мой любимый — тает во рту, украсит любой стол", returnable: true },
+        { id: "del_9", name: "Кази Афсона", price: 233700, photo: "qaziafs.jpg", promo: "💛 Любимый среди наших гостей — традиционный вкус", returnable: true },
+        { id: "del_10", name: "Той Тараш", price: 387600, photo: "toytar.jpg", promo: "🎉 Хит продаж — выбор для торжеств и дастархана", returnable: true },
+        { id: "del_11", name: "Кази Атабеков", price: 387600, photo: "qaziat.jpg", promo: "🏆 Хит продаж — премиальный кази для особых гостей", returnable: true },
+        { id: "del_13", name: "Золотой рулет (за кг, выход 0.8)", price: 70700, photo: "zolrul.jpg", promo: "✨ Популярный — золотистый вид и богатый вкус", returnable: true }
       ]
     };
 
@@ -550,6 +644,53 @@
       document.getElementById("totalSum").textContent = formatSum(netSum);
     }
 
+    // Просмотр фото при нажатии
+    const lightboxModal = document.getElementById("lightboxModal");
+    const lightboxImgWrap = document.getElementById("lightboxImgWrap");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const lightboxMeta = document.getElementById("lightboxMeta");
+    const lightboxPromo = document.getElementById("lightboxPromo");
+
+    function openLightbox(item) {
+      const unitPrice = getUnitPrice(item);
+      lightboxImgWrap.innerHTML = "";
+
+      if (item.photo && item.photo.trim() !== "") {
+        const img = document.createElement("img");
+        img.src = item.photo.trim();
+        img.alt = item.name;
+        img.onerror = () => {
+          lightboxImgWrap.innerHTML = '<div style="padding:24px;color:#9aa5b4;font-size:14px;">Фото скоро</div>';
+        };
+        lightboxImgWrap.appendChild(img);
+      } else {
+        lightboxImgWrap.innerHTML = '<div style="padding:24px;color:#9aa5b4;font-size:14px;">Фото скоро</div>';
+      }
+
+      lightboxTitle.textContent = item.name;
+      if (typeof item.outputKg === "number" && item.outputKg > 0) {
+        lightboxMeta.textContent = `${formatSum(item.price)} сум/кг · Выход: ${item.outputKg} кг · Сумма выхода: ${formatSum(unitPrice)} сум`;
+      } else {
+        lightboxMeta.textContent = `${formatSum(item.price)} сум`;
+      }
+
+      lightboxPromo.textContent = item.promo || "";
+      lightboxPromo.style.display = item.promo ? "block" : "none";
+      lightboxModal.classList.add("open");
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.remove("open");
+    }
+
+    lightboxModal.onclick = closeLightbox;
+    document.getElementById("closeLightboxBtn").onclick = closeLightbox;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightboxModal.classList.contains("open")) {
+        closeLightbox();
+      }
+    });
+
     function renderTabs() {
       const tabsEl = document.getElementById("tabs");
       tabsEl.innerHTML = "";
@@ -581,6 +722,9 @@
 
         const photoBox = document.createElement("div");
         photoBox.className = "photo-box";
+        photoBox.title = "Нажмите, чтобы увеличить";
+        photoBox.onclick = () => openLightbox(item);
+
         if (item.photo && item.photo.trim() !== "") {
           const img = document.createElement("img");
           img.src = item.photo.trim();
@@ -621,6 +765,13 @@
           note.className = "no-return-note";
           note.textContent = "Без возврата";
           card.appendChild(note);
+        }
+
+        if (item.promo) {
+          const promoEl = document.createElement("div");
+          promoEl.className = "promo-badge";
+          promoEl.textContent = item.promo;
+          card.appendChild(promoEl);
         }
 
         const controls = document.createElement("div");

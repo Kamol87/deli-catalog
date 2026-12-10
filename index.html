@@ -352,7 +352,6 @@
     })();
 
     // Если указан outputKg (выход в кг), цена за 1 шт./выход рассчитывается как Math.round(price * outputKg).
-    // Если outputKg не указан, цена за единицу равна price.
     const CATALOG = {
       "Сосиски кг": [
         { id: "skg_2", name: "Куринные (за кг)", price: 37600, photo: "kuriniy.jpg", returnable: true },
@@ -390,6 +389,7 @@
         { id: "kop_2", name: "Краковская Афсона", price: 14190, photo: "krak.jpg", returnable: true },
         { id: "kop_3", name: "Манзур Б1 0.5 кг", price: 14800, photo: "man.jpg", returnable: false },
         { id: "kop_4", name: "Манзур Б1 0.6 кг", price: 19200, photo: "man.jpg", returnable: false },
+        { id: "kop_15", name: "Баварский", price: 17200, photo: "Bav.jpg", returnable: true },
         { id: "kop_5", name: "Австрийский", price: 22200, photo: "avstr.jpg", returnable: true },
         { id: "kop_6", name: "Невская Афсона", price: 23900, photo: "new.jpg", returnable: true },
         { id: "kop_7", name: "Милано", price: 27300, photo: "mila.jpg", returnable: true },
@@ -399,8 +399,7 @@
         { id: "kop_11", name: "Атабеков А.А", price: 54000, photo: "aslp.jpg", returnable: true },
         { id: "kop_12", name: "Крак ТК Говяжий (за кг 67300, выход 200 г, шт.)", price: 13460, photo: "tkkrak.jpg", returnable: true },
         { id: "kop_13", name: "Атабеков Аристократ", price: 88850, photo: "aris.jpg", returnable: true },
-        { id: "kop_14", name: "Афсона", price: 25900, photo: "koko.jpg", returnable: true },
-        { id: "kop_15", name: "Баварский", price: 17200, photo: "", returnable: true }
+        { id: "kop_14", name: "Афсона", price: 25900, photo: "koko.jpg", returnable: true }
       ],
       "Килограммовые": [
         { id: "kg_1", name: "Городская Афсона (за кг, выход 0.8)", price: 29200, photo: "gor.jpg", returnable: true },
@@ -427,8 +426,8 @@
         { id: "kg_23", name: "Сайёхат Атабеков (за кг 87700, выход 1.3)", price: 114010, photo: "sayoh.jpg", returnable: true },
         { id: "kg_24", name: "Пукон Атабеков (за кг 97200, выход 1.2)", price: 116640, photo: "pukata.jpg", returnable: true },
         { id: "kg_25", name: "Шедевр Атабеков 2.5 кг", price: 183000, photo: "shedata.jpg", returnable: true },
-        { id: "kg_26", name: "Атабеков 60", price: 85300, photo: "atabek60.jpg", outputKg: 1.2, returnable: true },
-        { id: "kg_27", name: "Охотничий Атабеков", price: 94100, photo: "ataoxota.jpg", outputKg: 0.7, returnable: true }
+        { id: "kg_26", name: "Атабеков 60 (за кг 85300, выход 1.2)", price: 85300, photo: "atabek60.jpg", outputKg: 1.2, returnable: true },
+        { id: "kg_27", name: "Охотничий Атабеков 0.7 (за кг 94100, выход 0.7)", price: 94100, photo: "ataoxota.jpg", outputKg: 0.7, returnable: true }
       ],
       "Докторские": [
         { id: "dok_1", name: "Докторская Повар Афсона (за кг 35000, выход 0.5)", price: 17500, photo: "povar.jpg", returnable: true },
@@ -470,13 +469,12 @@
         { id: "del_3", name: "Индейка Слиток Афсона (за кг 52200, выход 0.3)", price: 15660, photo: "afindey.jpg", returnable: true },
         { id: "del_4", name: "Курица с Зирой (за кг 62300, выход 0.6)", price: 37380, photo: "zirali.jpg", returnable: true },
         { id: "del_5", name: "Филе Индейки (за кг 70700, выход 0.8)", price: 56560, photo: "fileind.jpg", returnable: true },
-        { id: "del_6", name: "Индейка Слиток Атабеков", price: 82700, photo: "sata.jpg", returnable: true },
+        { id: "del_6", name: "Индейка Слиток Атабеков (за кг 82700, выход 0.5)", price: 82700, photo: "sata.jpg", outputKg: 0.5, returnable: true },
         { id: "del_7", name: "Тил в/к", price: 160800, photo: "till.jpg", returnable: true },
         { id: "del_8", name: "Тил Слитка (за кг 188800, выход 0.7)", price: 132160, photo: "tilslit.jpg", returnable: true },
         { id: "del_9", name: "Кази Афсона", price: 233700, photo: "qaziafs.jpg", returnable: true },
         { id: "del_10", name: "Той Тараш", price: 387600, photo: "toytar.jpg", returnable: true },
         { id: "del_11", name: "Кази Атабеков", price: 387600, photo: "qaziat.jpg", returnable: true },
-        { id: "del_12", name: "Индейка слиток Афсона 0.3", price: 52200, photo: "afindey.jpg", returnable: true },
         { id: "del_13", name: "Золотой рулет (за кг, выход 0.8)", price: 70700, photo: "zolrul.jpg", returnable: true }
       ]
     };

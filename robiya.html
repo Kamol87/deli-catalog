@@ -79,26 +79,7 @@
       line-height: 1.45;
       min-height: 88px;
       border: 1px solid #374151;
-      margin-bottom: 12px;
-    }
-    .voice-box {
-      background: #111827;
-      border: 1px solid #374151;
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 12px;
-      color: #d1d5db;
-    }
-    select {
-      width: 100%;
-      margin-top: 6px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: #1f2937;
-      color: #f9fafb;
-      border: 1px solid #4b5563;
-      font-size: 13px;
+      margin-bottom: 14px;
     }
     .btn-grid {
       display: grid;
@@ -143,12 +124,6 @@
         Assalomu alaykum, qarindosh! Tugmani bosing — o‘zbekcha gaplashamiz.
       </div>
 
-      <div class="voice-box">
-        <div>Ovoz (faqat o‘zbekcha rejim):</div>
-        <select id="voiceSelect" onchange="onManualVoiceChange()"></select>
-        <div id="voiceInfo" style="margin-top:6px; color:#9ca3af;"></div>
-      </div>
-
       <div class="btn-grid">
         <button class="btn-primary" onclick="playStep(0)">1. Salomlashish va boshlash</button>
         <button class="btn-step" onclick="playStep(1)">2. Summa va hazil</button>
@@ -163,108 +138,60 @@
 
   <script>
     const STEPS = [
-      "Assalomu alaykum, qarindosh! Yaxshi ishlayapsizmi? Juda zo‘r bo‘ldi kelganingiz. Buyurtma tanlashda tavsiya bersam bo‘ladimi?",
-      "Unda bir aniqlashtirib olaylik: taxminan qancha summaga mo‘ljallayapsiz va ko‘proq dudlangan mahsulotlarmi yoki qaynatilganlarimi? Bilasiz-ku, bizning mahsulotlar shunaqa mazali — vitrinaga qarasangiz, o‘zingiz ham men ham savatchaga tushay deb turadi! Keling, barcha kategoriyalardan — tovuqli ham, mol go‘shtidan ham — eng zo‘rlarini ko‘rib chiqamiz.",
-      "Agar hozircha hammasi yetarli bo‘lsa, bemalol, aka yoki opajon, ertaga qo‘shib yozib yuboramiz. Barakasini bersin, pullaringiz, savdolaringiz ko‘paysin! Xizmat bo‘lsa, har doim shu yerdaman."
+      {
+        text: "Assalomu alaykum, qarindosh! Yaxshi ishlayapsizmi? Juda zo‘r bo‘ldi kelganingiz. Buyurtma tanlashda tavsiya bersam bo‘ladimi?",
+        audio: "step1.mp3"
+      },
+      {
+        text: "Unda bir aniqlashtirib olaylik: taxminan qancha summaga mo‘ljallayapsiz va ko‘proq dudlangan mahsulotlarmi yoki qaynatilganlarimi? Bilasiz-ku, bizning mahsulotlar shunaqa mazali — vitrinaga qarasangiz, o‘zingiz ham men ham savatchaga tushay deb turadi! Keling, barcha kategoriyalardan — tovuqli ham, mol go‘shtidan ham — eng zo‘rlarini ko‘rib chiqamiz.",
+        audio: "step2.mp3"
+      },
+      {
+        text: "Agar hozircha hammasi yetarli bo‘lsa, bemalol, aka yoki opajon, ertaga qo‘shib yozib yuboramiz. Barakasini bersin, pullaringiz, savdolaringiz ko‘paysin! Xizmat bo‘lsa, har doim shu yerdaman.",
+        audio: "step3.mp3"
+      }
     ];
 
     const heroBox = document.getElementById("heroBox");
     const statusText = document.getElementById("statusText");
     const uzText = document.getElementById("uzText");
     const heardBox = document.getElementById("heardBox");
-    const voiceSelect = document.getElementById("voiceSelect");
-    const voiceInfo = document.getElementById("voiceInfo");
 
-    let uzVoices = [];
-    let selectedVoice = null;
-    let manualPick = false;
-
-    function loadUzVoices() {
-      if (!("speechSynthesis" in window)) return;
-      const all = window.speechSynthesis.getVoices() || [];
-      uzVoices = all.filter(v => v.lang && v.lang.toLowerCase().startsWith("uz"));
-
-      voiceSelect.innerHTML = "";
-      if (uzVoices.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "Telefonda uz-UZ ovoz topilmadi";
-        voiceSelect.appendChild(opt);
-        selectedVoice = null;
-        voiceInfo.textContent = "Rus ovoziga o‘tmaydi. O‘zbekcha ovoz paketi o‘rnatish kerak.";
-        return;
-      }
-
-      uzVoices.forEach((v, idx) => {
-        const opt = document.createElement("option");
-        opt.value = String(idx);
-        opt.textContent = `${v.name} (${v.lang})`;
-        voiceSelect.appendChild(opt);
-      });
-
-      if (!manualPick) {
-        const female = uzVoices.find(v => /madina|female|woman|girl|uzbek/i.test(v.name));
-        selectedVoice = female || uzVoices[0];
-        const chosenIndex = uzVoices.indexOf(selectedVoice);
-        voiceSelect.value = String(chosenIndex >= 0 ? chosenIndex : 0);
-      }
-
-      if (selectedVoice) {
-        voiceInfo.textContent = `Tanlangan ovoz: ${selectedVoice.name} (${selectedVoice.lang})`;
-      }
-    }
-
-    function onManualVoiceChange() {
-      manualPick = true;
-      const idx = Number(voiceSelect.value);
-      selectedVoice = uzVoices[idx] || null;
-      voiceInfo.textContent = selectedVoice
-        ? `Tanlangan ovoz: ${selectedVoice.name} (${selectedVoice.lang})`
-        : "O‘zbekcha ovoz tanlanmadi";
-    }
+    let currentAudio = null;
 
     function playStep(index) {
       stopAll(false);
-      const phrase = STEPS[index];
-      uzText.textContent = phrase;
+      const step = STEPS[index];
+      uzText.textContent = step.text;
+      heardBox.textContent = "";
 
-      if (!("speechSynthesis" in window)) {
-        statusText.textContent = "Ovozlash ishlamaydi";
-        return;
-      }
+      const player = new Audio(step.audio);
+      currentAudio = player;
 
-      loadUzVoices();
-      if (!selectedVoice) {
-        statusText.textContent = "uz-UZ ovoz yo‘q";
-        heardBox.textContent = "Qurilmada uz-UZ ovoz yo‘q — rus ovoziga o‘tkazilmadi.";
-        return;
-      }
-
-      const utter = new SpeechSynthesisUtterance(phrase);
-      utter.voice = selectedVoice;
-      utter.lang = "uz-UZ";
-      utter.rate = 0.96;
-      utter.pitch = 1.08;
-
-      utter.onstart = () => {
+      player.onplay = () => {
         heroBox.classList.add("speaking");
         statusText.textContent = "Robiya gapiryapti...";
       };
-      utter.onend = () => {
+      player.onended = () => {
         heroBox.classList.remove("speaking");
         statusText.textContent = "Robiya tayyor";
       };
-      utter.onerror = () => {
+      player.onerror = () => {
         heroBox.classList.remove("speaking");
-        statusText.textContent = "Ovoz xatosi";
+        statusText.textContent = "MP3 topilmadi";
+        heardBox.textContent = `Fayl yuklanmagan: ${step.audio}`;
       };
 
-      window.speechSynthesis.speak(utter);
+      player.play().catch(() => {
+        statusText.textContent = "Ovozni bosing";
+      });
     }
 
     function stopAll(clearStatus = true) {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
       }
       heroBox.classList.remove("speaking");
       if (clearStatus) statusText.textContent = "To‘xtatildi";
@@ -297,11 +224,6 @@
         }
       };
       rec.start();
-    }
-
-    loadUzVoices();
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = loadUzVoices;
     }
   </script>
 </body>

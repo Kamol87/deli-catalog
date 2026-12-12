@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Robiya — Голосовой помощник заказа</title>
+  <title>Robiya — O‘zbek ovozli yordamchi</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -27,7 +27,7 @@
     }
     .hero {
       position: relative;
-      height: 360px;
+      height: 350px;
       background: #0f172a;
       overflow: hidden;
     }
@@ -49,7 +49,7 @@
       position: absolute;
       top: 14px;
       left: 14px;
-      background: rgba(17, 24, 39, 0.82);
+      background: rgba(17, 24, 39, 0.85);
       backdrop-filter: blur(6px);
       padding: 6px 12px;
       border-radius: 999px;
@@ -77,14 +77,28 @@
       padding: 14px;
       font-size: 15px;
       line-height: 1.45;
-      min-height: 92px;
+      min-height: 88px;
       border: 1px solid #374151;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .ru-hint {
-      margin-top: 8px;
+    .voice-box {
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
       font-size: 12px;
-      color: #9ca3af;
+      color: #d1d5db;
+    }
+    select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #1f2937;
+      color: #f9fafb;
+      border: 1px solid #4b5563;
+      font-size: 13px;
     }
     .btn-grid {
       display: grid;
@@ -125,17 +139,22 @@
     </div>
 
     <div class="panel">
-      <div class="subtitle-box">
-        <div id="uzText">Assalomu alaykum, qarindosh! Tugmani bosing — gaplashamiz.</div>
-        <div class="ru-hint" id="ruText">Нажмите кнопку ниже, чтобы запустить озвучку</div>
+      <div class="subtitle-box" id="uzText">
+        Assalomu alaykum, qarindosh! Tugmani bosing — o‘zbekcha gaplashamiz.
+      </div>
+
+      <div class="voice-box">
+        <div>Ovoz (faqat o‘zbekcha rejim):</div>
+        <select id="voiceSelect" onchange="onManualVoiceChange()"></select>
+        <div id="voiceInfo" style="margin-top:6px; color:#9ca3af;"></div>
       </div>
 
       <div class="btn-grid">
-        <button class="btn-primary" onclick="playStep(0)">1. Приветствие и старт</button>
-        <button class="btn-step" onclick="playStep(1)">2. Сумма и шутка</button>
-        <button class="btn-step" onclick="playStep(2)">3. Прощание</button>
-        <button class="btn-mic" onclick="startListening()">🎤 Сказать голосом</button>
-        <button class="btn-stop" onclick="stopAll()">⏹ Стоп</button>
+        <button class="btn-primary" onclick="playStep(0)">1. Salomlashish va boshlash</button>
+        <button class="btn-step" onclick="playStep(1)">2. Summa va hazil</button>
+        <button class="btn-step" onclick="playStep(2)">3. Xayrlashuv</button>
+        <button class="btn-mic" onclick="startListening()">🎤 Ovozda aytish (uz-UZ)</button>
+        <button class="btn-stop" onclick="stopAll()">⏹ To‘xtatish</button>
       </div>
 
       <div class="heard" id="heardBox"></div>
@@ -144,56 +163,87 @@
 
   <script>
     const STEPS = [
-      {
-        uz: "Assalomu alaykum, qarindosh! Yaxshi ishlayapsizmi? Juda zo'r bo'ldi kelganingiz. Buyurtma tanlashda tavsiya bersam bo'ladimi?",
-        ru: "Здравствуйте, дорогой человек! Хорошо работаете? Очень здорово, что заглянули. Могу дать совет при выборе заказа?"
-      },
-      {
-        uz: "Unda bir aniqlashtirib olaylik: taxminan qancha summaga mo'ljallayapsiz va ko'proq dudlangan mahsulotlarmi yoki qaynatilganlarimi? Bilasiz-ku, bizning mahsulotlar shunaqa mazali — vitrinaga qarasangiz, o'zingiz ham men ham savatchaga tushay deb turadi! Keling, barcha kategoriyalardan — tovuqli ham, mol go'shtidan ham — eng zo'rlarini ko'rib chiqamiz.",
-        ru: "Уточним сумму, копчёные или варёные + шутка про витрину и категории (куриные и говяжьи)."
-      },
-      {
-        uz: "Agar hozircha hammasi yetarli bo'lsa, bemalol, aka yoki opajon, ertaga qo'shib yozib yuboramiz. Barakasini bersin, pullaringiz, savdolaringiz ko'paysin! Xizmat bo'lsa, har doim shu yerdaman.",
-        ru: "Если всего хватает — завтра допишем. Благодати, больше денег и торговли! Всегда на связи."
-      }
+      "Assalomu alaykum, qarindosh! Yaxshi ishlayapsizmi? Juda zo‘r bo‘ldi kelganingiz. Buyurtma tanlashda tavsiya bersam bo‘ladimi?",
+      "Unda bir aniqlashtirib olaylik: taxminan qancha summaga mo‘ljallayapsiz va ko‘proq dudlangan mahsulotlarmi yoki qaynatilganlarimi? Bilasiz-ku, bizning mahsulotlar shunaqa mazali — vitrinaga qarasangiz, o‘zingiz ham men ham savatchaga tushay deb turadi! Keling, barcha kategoriyalardan — tovuqli ham, mol go‘shtidan ham — eng zo‘rlarini ko‘rib chiqamiz.",
+      "Agar hozircha hammasi yetarli bo‘lsa, bemalol, aka yoki opajon, ertaga qo‘shib yozib yuboramiz. Barakasini bersin, pullaringiz, savdolaringiz ko‘paysin! Xizmat bo‘lsa, har doim shu yerdaman."
     ];
 
     const heroBox = document.getElementById("heroBox");
     const statusText = document.getElementById("statusText");
     const uzText = document.getElementById("uzText");
-    const ruText = document.getElementById("ruText");
     const heardBox = document.getElementById("heardBox");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const voiceInfo = document.getElementById("voiceInfo");
 
-    function pickUzOrRuVoice() {
-      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-      return (
-        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("uz")) ||
-        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ru")) ||
-        voices[0] ||
-        null
-      );
+    let uzVoices = [];
+    let selectedVoice = null;
+    let manualPick = false;
+
+    function loadUzVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const all = window.speechSynthesis.getVoices() || [];
+      uzVoices = all.filter(v => v.lang && v.lang.toLowerCase().startsWith("uz"));
+
+      voiceSelect.innerHTML = "";
+      if (uzVoices.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Telefonda uz-UZ ovoz topilmadi";
+        voiceSelect.appendChild(opt);
+        selectedVoice = null;
+        voiceInfo.textContent = "Rus ovoziga o‘tmaydi. O‘zbekcha ovoz paketi o‘rnatish kerak.";
+        return;
+      }
+
+      uzVoices.forEach((v, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${v.name} (${v.lang})`;
+        voiceSelect.appendChild(opt);
+      });
+
+      if (!manualPick) {
+        const female = uzVoices.find(v => /madina|female|woman|girl|uzbek/i.test(v.name));
+        selectedVoice = female || uzVoices[0];
+        const chosenIndex = uzVoices.indexOf(selectedVoice);
+        voiceSelect.value = String(chosenIndex >= 0 ? chosenIndex : 0);
+      }
+
+      if (selectedVoice) {
+        voiceInfo.textContent = `Tanlangan ovoz: ${selectedVoice.name} (${selectedVoice.lang})`;
+      }
+    }
+
+    function onManualVoiceChange() {
+      manualPick = true;
+      const idx = Number(voiceSelect.value);
+      selectedVoice = uzVoices[idx] || null;
+      voiceInfo.textContent = selectedVoice
+        ? `Tanlangan ovoz: ${selectedVoice.name} (${selectedVoice.lang})`
+        : "O‘zbekcha ovoz tanlanmadi";
     }
 
     function playStep(index) {
       stopAll(false);
-      const step = STEPS[index];
-      uzText.textContent = step.uz;
-      ruText.textContent = step.ru;
+      const phrase = STEPS[index];
+      uzText.textContent = phrase;
 
       if (!("speechSynthesis" in window)) {
-        statusText.textContent = "Озвучка недоступна";
+        statusText.textContent = "Ovozlash ishlamaydi";
         return;
       }
 
-      const utter = new SpeechSynthesisUtterance(step.uz);
-      const voice = pickUzOrRuVoice();
-      if (voice) {
-        utter.voice = voice;
-        utter.lang = voice.lang;
-      } else {
-        utter.lang = "uz-UZ";
+      loadUzVoices();
+      if (!selectedVoice) {
+        statusText.textContent = "uz-UZ ovoz yo‘q";
+        heardBox.textContent = "Qurilmada uz-UZ ovoz yo‘q — rus ovoziga o‘tkazilmadi.";
+        return;
       }
-      utter.rate = 0.98;
+
+      const utter = new SpeechSynthesisUtterance(phrase);
+      utter.voice = selectedVoice;
+      utter.lang = "uz-UZ";
+      utter.rate = 0.96;
       utter.pitch = 1.08;
 
       utter.onstart = () => {
@@ -206,7 +256,7 @@
       };
       utter.onerror = () => {
         heroBox.classList.remove("speaking");
-        statusText.textContent = "Проверьте звук";
+        statusText.textContent = "Ovoz xatosi";
       };
 
       window.speechSynthesis.speak(utter);
@@ -223,22 +273,22 @@
     function startListening() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        heardBox.textContent = "Браузер не поддерживает голосовой ввод — используйте кнопки выше.";
+        heardBox.textContent = "Brauzer ovozli kiritishni qo‘llamaydi.";
         return;
       }
       const rec = new SpeechRec();
       rec.lang = "uz-UZ";
       rec.interimResults = false;
       statusText.textContent = "Eshitayapman...";
-      heardBox.textContent = "Говорите...";
+      heardBox.textContent = "Gapiring...";
 
       rec.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
-        heardBox.textContent = "Вы сказали: " + transcript;
+        heardBox.textContent = "Siz aytdingiz: " + transcript;
         statusText.textContent = "Eshitildi";
       };
       rec.onerror = () => {
-        heardBox.textContent = "Не удалось расслышать или нет доступа к микрофону.";
+        heardBox.textContent = "Mikrofon ruxsatini yoki ovozni tekshiring.";
         statusText.textContent = "Robiya tayyor";
       };
       rec.onend = () => {
@@ -249,10 +299,10 @@
       rec.start();
     }
 
+    loadUzVoices();
     if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => pickUzOrRuVoice();
+      window.speechSynthesis.onvoiceschanged = loadUzVoices;
     }
   </script>
 </body>
 </html>
-

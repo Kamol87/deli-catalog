@@ -1,1 +1,258 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robiya — Голосовой помощник заказа</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #111827;
+      color: #f9fafb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .phone {
+      width: 100%;
+      max-width: 420px;
+      background: #1f2937;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      border: 1px solid #374151;
+    }
+    .hero {
+      position: relative;
+      height: 360px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+    .hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.5s ease;
+    }
+    .hero.speaking img {
+      animation: talkPulse 1.1s infinite ease-in-out;
+    }
+    @keyframes talkPulse {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.03) translateY(-3px); }
+    }
+    .status-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(17, 24, 39, 0.82);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .hero.speaking .dot {
+      background: #f59e0b;
+      box-shadow: 0 0 10px #f59e0b;
+    }
+    .panel {
+      padding: 18px;
+    }
+    .subtitle-box {
+      background: #111827;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 92px;
+      border: 1px solid #374151;
+      margin-bottom: 14px;
+    }
+    .ru-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: #10b981; color: #06281e; grid-column: span 2; }
+    .btn-step { background: #374151; color: #f9fafb; }
+    .btn-mic { background: #2563eb; color: #ffffff; grid-column: span 2; }
+    .btn-stop { background: #7f1d1d; color: #fecaca; grid-column: span 2; }
+    .heard {
+      font-size: 13px;
+      color: #93c5fd;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="hero" id="heroBox">
+      <img id="avatarImg" src="Robiya.png" alt="Robiya" />
+      <div class="status-badge">
+        <span class="dot"></span>
+        <span id="statusText">Robiya tayyor</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="subtitle-box">
+        <div id="uzText">Assalomu alaykum, qarindosh! Tugmani bosing — gaplashamiz.</div>
+        <div class="ru-hint" id="ruText">Нажмите кнопку ниже, чтобы запустить озвучку</div>
+      </div>
+
+      <div class="btn-grid">
+        <button class="btn-primary" onclick="playStep(0)">1. Приветствие и старт</button>
+        <button class="btn-step" onclick="playStep(1)">2. Сумма и шутка</button>
+        <button class="btn-step" onclick="playStep(2)">3. Прощание</button>
+        <button class="btn-mic" onclick="startListening()">🎤 Сказать голосом</button>
+        <button class="btn-stop" onclick="stopAll()">⏹ Стоп</button>
+      </div>
+
+      <div class="heard" id="heardBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const STEPS = [
+      {
+        uz: "Assalomu alaykum, qarindosh! Yaxshi ishlayapsizmi? Juda zo'r bo'ldi kelganingiz. Buyurtma tanlashda tavsiya bersam bo'ladimi?",
+        ru: "Здравствуйте, дорогой человек! Хорошо работаете? Очень здорово, что заглянули. Могу дать совет при выборе заказа?"
+      },
+      {
+        uz: "Unda bir aniqlashtirib olaylik: taxminan qancha summaga mo'ljallayapsiz va ko'proq dudlangan mahsulotlarmi yoki qaynatilganlarimi? Bilasiz-ku, bizning mahsulotlar shunaqa mazali — vitrinaga qarasangiz, o'zingiz ham men ham savatchaga tushay deb turadi! Keling, barcha kategoriyalardan — tovuqli ham, mol go'shtidan ham — eng zo'rlarini ko'rib chiqamiz.",
+        ru: "Уточним сумму, копчёные или варёные + шутка про витрину и категории (куриные и говяжьи)."
+      },
+      {
+        uz: "Agar hozircha hammasi yetarli bo'lsa, bemalol, aka yoki opajon, ertaga qo'shib yozib yuboramiz. Barakasini bersin, pullaringiz, savdolaringiz ko'paysin! Xizmat bo'lsa, har doim shu yerdaman.",
+        ru: "Если всего хватает — завтра допишем. Благодати, больше денег и торговли! Всегда на связи."
+      }
+    ];
+
+    const heroBox = document.getElementById("heroBox");
+    const statusText = document.getElementById("statusText");
+    const uzText = document.getElementById("uzText");
+    const ruText = document.getElementById("ruText");
+    const heardBox = document.getElementById("heardBox");
+
+    function pickUzOrRuVoice() {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      return (
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("uz")) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ru")) ||
+        voices[0] ||
+        null
+      );
+    }
+
+    function playStep(index) {
+      stopAll(false);
+      const step = STEPS[index];
+      uzText.textContent = step.uz;
+      ruText.textContent = step.ru;
+
+      if (!("speechSynthesis" in window)) {
+        statusText.textContent = "Озвучка недоступна";
+        return;
+      }
+
+      const utter = new SpeechSynthesisUtterance(step.uz);
+      const voice = pickUzOrRuVoice();
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang;
+      } else {
+        utter.lang = "uz-UZ";
+      }
+      utter.rate = 0.98;
+      utter.pitch = 1.08;
+
+      utter.onstart = () => {
+        heroBox.classList.add("speaking");
+        statusText.textContent = "Robiya gapiryapti...";
+      };
+      utter.onend = () => {
+        heroBox.classList.remove("speaking");
+        statusText.textContent = "Robiya tayyor";
+      };
+      utter.onerror = () => {
+        heroBox.classList.remove("speaking");
+        statusText.textContent = "Проверьте звук";
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopAll(clearStatus = true) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      heroBox.classList.remove("speaking");
+      if (clearStatus) statusText.textContent = "To‘xtatildi";
+    }
+
+    function startListening() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        heardBox.textContent = "Браузер не поддерживает голосовой ввод — используйте кнопки выше.";
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = "uz-UZ";
+      rec.interimResults = false;
+      statusText.textContent = "Eshitayapman...";
+      heardBox.textContent = "Говорите...";
+
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        heardBox.textContent = "Вы сказали: " + transcript;
+        statusText.textContent = "Eshitildi";
+      };
+      rec.onerror = () => {
+        heardBox.textContent = "Не удалось расслышать или нет доступа к микрофону.";
+        statusText.textContent = "Robiya tayyor";
+      };
+      rec.onend = () => {
+        if (statusText.textContent === "Eshitayapman...") {
+          statusText.textContent = "Robiya tayyor";
+        }
+      };
+      rec.start();
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => pickUzOrRuVoice();
+    }
+  </script>
+</body>
+</html>
 

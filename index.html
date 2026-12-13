@@ -3,131 +3,278 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Каталог заказов и Robiya AI</title>
+  <title>Каталог Атабеков — Robiya Jonli Yordamchi</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
       margin: 0;
-      padding: 12px 12px 108px;
-      background: #121417;
+      padding: 12px 12px 104px;
+      background: #0f131a;
       color: #f3f5f7;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
     }
     h1 {
-      font-size: 20px;
-      margin: 4px 0 12px;
+      font-size: 19px;
+      margin: 0;
+      line-height: 1.25;
     }
-    .robiya-panel {
-      background: #1b1f26;
-      border: 1px solid #2e3646;
-      border-radius: 16px;
+    .robiya-bar {
+      background: linear-gradient(135deg, #182234 0%, #141923 100%);
+      border: 1px solid #2b3a55;
+      border-radius: 18px;
       padding: 12px;
-      margin-bottom: 14px;
-    }
-    .robiya-top {
-      display: grid;
-      grid-template-columns: 112px 1fr;
-      gap: 12px;
+      margin-bottom: 12px;
+      display: flex;
       align-items: center;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
-    .hero {
-      position: relative;
-      width: 112px;
-      height: 136px;
-      border-radius: 12px;
-      background: #0f172a;
-      overflow: hidden;
-      border: 1px solid #333c4d;
+    .robiya-mini {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
     }
-    .hero img,
-    .hero video {
-      width: 100%;
-      height: 100%;
+    .avatar-sm {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
       object-fit: cover;
       object-position: top center;
-      display: block;
+      border: 1.5px solid #38bdf8;
+      flex-shrink: 0;
+      background: #1e293b;
     }
-    .hero img {
-      transform-origin: 50% 35%;
-      animation: idleBreath 4.2s infinite ease-in-out;
+    .robiya-meta {
+      min-width: 0;
     }
-    .hero video { display: none; }
-    .hero.speaking img { display: none; }
-    .hero.speaking video { display: block; }
-    @keyframes idleBreath {
-      0%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
-      50% { transform: scale(1.012) translateY(-2px) rotate(0.3deg); }
+    .robiya-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .status-pill {
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      bottom: 6px;
-      background: rgba(17, 24, 39, 0.88);
-      border-radius: 8px;
-      padding: 3px 6px;
-      font-size: 10px;
-      text-align: center;
-      color: #93c5fd;
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      display: inline-block;
     }
-    .subtitle-box {
-      background: #12151b;
-      border: 1px solid #2c3340;
+    .robiya-sub {
+      font-size: 12px;
+      color: #9fb0c8;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .jonli-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 11px 14px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #042016;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+    .jonli-btn:active { transform: scale(0.98); }
+
+    /* Модальное окно живой Робии */
+    .assistant-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 60;
+    }
+    .assistant-backdrop.open { display: flex; }
+    .assistant-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      background: #151b26;
+      border: 1px solid #2c3b55;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .assistant-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #1b2536;
+      border-bottom: 1px solid #29364d;
+    }
+    .assistant-person {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .assistant-avatar {
+      width: 48px;
+      height: 48px;
       border-radius: 12px;
-      padding: 10px;
+      object-fit: cover;
+      object-position: top center;
+      border: 1.5px solid #34d399;
+      background: #0f172a;
+    }
+    .assistant-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .assistant-state {
+      font-size: 11.5px;
+      color: #34d399;
+      margin-top: 1px;
+    }
+    .close-assistant-btn {
+      border: none;
+      background: #28354b;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chat-feed {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      min-height: 210px;
+      max-height: 44vh;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 10px 12px;
+      border-radius: 14px;
       font-size: 13px;
       line-height: 1.42;
-      min-height: 92px;
-      max-height: 180px;
-      overflow-y: auto;
       white-space: pre-line;
     }
-    .chat-row {
+    .msg.bot {
+      align-self: flex-start;
+      background: #1f2b3f;
+      color: #f1f5f9;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .suggest-strip {
       display: flex;
       gap: 6px;
-      margin-bottom: 8px;
+      overflow-x: auto;
+      padding: 0 14px 8px;
     }
-    .chat-input {
-      flex: 1;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid #333c4d;
-      background: #12151b;
-      color: #fff;
-      font-size: 13px;
+    .suggest-chip {
+      border: 1px solid #324463;
+      background: #1c2638;
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      white-space: nowrap;
+      cursor: pointer;
     }
-    .robiya-controls {
+    .assistant-cart-bar {
+      margin: 0 14px 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #101620;
+      border: 1px solid #263349;
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
     }
-    .r-btn {
+    .assistant-send-order {
       border: none;
       border-radius: 9px;
-      padding: 8px 10px;
+      padding: 8px 11px;
+      background: #16a34a;
+      color: #fff;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      background: #2b3240;
-      color: #f3f5f7;
+      white-space: nowrap;
     }
-    .r-btn.green { background: #10b981; color: #06281e; }
-    .r-btn.blue { background: #2563eb; color: #ffffff; }
-    .r-btn.red { background: #7f1d1d; color: #fecaca; }
-    .heard-line {
-      font-size: 12px;
-      color: #93c5fd;
-      margin-top: 8px;
-      min-height: 16px;
+    .assistant-input-row {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px 14px;
+      background: #151b26;
+      border-top: 1px solid #253146;
     }
+    .assistant-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #32425c;
+      background: #0e131c;
+      color: #fff;
+      font-size: 13.5px;
+    }
+    .mic-mini-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 0 12px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .send-msg-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 0 14px;
+      background: #10b981;
+      color: #042016;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Каталог */
     .search-input {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #2c3340;
-      background: #1b1f26;
+      border-radius: 11px;
+      border: 1px solid #293242;
+      background: #161c27;
       color: #fff;
       font-size: 14px;
       margin-bottom: 10px;
@@ -140,20 +287,20 @@
       margin-bottom: 12px;
     }
     .tab {
-      border: 1px solid #2b303a;
-      background: #1c2026;
+      border: 1px solid #293242;
+      background: #161c27;
       color: #e5e9f0;
       padding: 8px 14px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .tab.active {
-      background: #2b82f6;
-      border-color: #2b82f6;
+      background: #2563eb;
+      border-color: #2563eb;
       color: #fff;
-      font-weight: 600;
+      font-weight: 700;
     }
     .grid {
       display: grid;
@@ -164,9 +311,9 @@
       .grid { grid-template-columns: repeat(4, 1fr); }
     }
     .card {
-      background: #1b1f26;
-      border: 1px solid #2a303c;
-      border-radius: 12px;
+      background: #161c27;
+      border: 1px solid #263042;
+      border-radius: 13px;
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -175,14 +322,14 @@
     .photo-box {
       width: 100%;
       aspect-ratio: 4 / 3;
-      border-radius: 8px;
+      border-radius: 9px;
       overflow: hidden;
-      background: #242a34;
+      background: #202938;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #9aa5b4;
-      font-size: 13px;
+      font-size: 12.5px;
       margin-bottom: 8px;
       cursor: zoom-in;
     }
@@ -193,13 +340,13 @@
       display: block;
     }
     .title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       line-height: 1.3;
       margin-bottom: 4px;
     }
     .price {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #60a5fa;
       margin-bottom: 4px;
     }
@@ -214,11 +361,11 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
       color: #fcd34d;
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 5px 7px;
       font-size: 11px;
       font-weight: 600;
       line-height: 1.3;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .no-return-note {
       font-size: 11px;
@@ -238,7 +385,7 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      background: #2b3240;
+      background: #273246;
       color: #fff;
     }
     .btn:disabled {
@@ -254,8 +401,8 @@
     .return-btn {
       margin-top: 6px;
       width: 100%;
-      border: 1px solid #4b5563;
-      background: #242933;
+      border: 1px solid #3c4b66;
+      background: #1f2838;
       color: #f3f4f6;
       border-radius: 8px;
       padding: 6px 8px;
@@ -271,8 +418,8 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: #171a21;
-      border-top: 1px solid #2c3340;
+      background: #121722;
+      border-top: 1px solid #263146;
       padding: 10px 14px;
       display: flex;
       align-items: center;
@@ -294,23 +441,25 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* Модалка оформления и лайтбокс */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 70;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
       max-width: 420px;
-      background: #1b1f26;
-      border: 1px solid #2e3646;
-      border-radius: 14px;
+      background: #161c27;
+      border: 1px solid #2c3950;
+      border-radius: 15px;
       padding: 16px;
     }
     .modal h2 { margin: 0 0 10px; font-size: 18px; }
@@ -320,15 +469,15 @@
       width: 100%;
       padding: 9px 11px;
       border-radius: 8px;
-      border: 1px solid #333b4d;
-      background: #12151b;
+      border: 1px solid #324059;
+      background: #0f141d;
       color: #fff;
       font-size: 14px;
     }
     .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
     .btn-cancel {
       flex: 1;
-      background: #2b3240;
+      background: #273246;
       color: #fff;
       border: none;
       border-radius: 9px;
@@ -356,14 +505,14 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 80;
+      z-index: 85;
     }
     .lightbox-backdrop.open { display: flex; }
     .lightbox-card {
       width: 100%;
       max-width: 460px;
-      background: #1b1f26;
-      border: 1px solid #333c4d;
+      background: #161c27;
+      border: 1px solid #324059;
       border-radius: 14px;
       padding: 12px;
       position: relative;
@@ -376,19 +525,18 @@
       height: 34px;
       border-radius: 999px;
       border: none;
-      background: rgba(18, 20, 23, 0.85);
+      background: rgba(15, 20, 29, 0.9);
       color: #fff;
       font-size: 18px;
       font-weight: 700;
       cursor: pointer;
-      z-index: 2;
     }
     .lightbox-img-wrap {
       width: 100%;
       max-height: 62vh;
       border-radius: 10px;
       overflow: hidden;
-      background: #121417;
+      background: #0f141d;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -406,32 +554,20 @@
   </style>
 </head>
 <body>
-  <h1>Каталог заказов — Атабеков</h1>
+  <div class="header-row">
+    <h1>Каталог заказов — Атабеков</h1>
+  </div>
 
-  <section class="robiya-panel">
-    <div class="robiya-top">
-      <div class="hero" id="heroBox">
-        <img id="avatarImg" src="robiya.png" alt="Robiya" />
-        <video id="avatarVideo" playsinline></video>
-        <div class="status-pill" id="robiyaStatus">Tayyor</div>
+  <div class="robiya-bar">
+    <div class="robiya-mini">
+      <img src="robiya.png" alt="Robiya" class="avatar-sm" onerror="this.style.display='none'" />
+      <div class="robiya-meta">
+        <div class="robiya-name"><span class="online-dot"></span> Robiya</div>
+        <div class="robiya-sub">Maslahat beradi, savat yig‘adi va buyurtma yuboradi</div>
       </div>
-      <div class="subtitle-box" id="robiyaText">Assalomu alaykum! Katalog bo‘yicha savol bering, tavsiya so‘rang yoki buyurtmani ayting.</div>
     </div>
-
-    <div class="chat-row">
-      <input type="text" class="chat-input" id="chatInput" placeholder="Masalan: To‘yga 400 ming so‘mga nima olasiz?" />
-      <button class="r-btn green" id="askAiBtn" onclick="sendChatToRobiya()">Yuborish</button>
-    </div>
-
-    <div class="robiya-controls">
-      <button class="r-btn green" onclick="playRobiyaStep(0)">1. Salomlashish</button>
-      <button class="r-btn" onclick="playRobiyaStep(1)">2. Tavsiya</button>
-      <button class="r-btn" onclick="speakOrderTotal()">🔊 Summani aytish</button>
-      <button class="r-btn blue" onclick="startVoiceOrder()">🎤 Ovozda muloqot</button>
-      <button class="r-btn red" onclick="stopRobiya()">⏹ To‘xtatish</button>
-    </div>
-    <div class="heard-line" id="heardLine"></div>
-  </section>
+    <button class="jonli-btn" onclick="openAssistant()">Jonli Yordamchi</button>
+  </div>
 
   <input type="search" class="search-input" id="searchInput" placeholder="Поиск по всем товарам каталога..." />
   <div class="tabs" id="tabs"></div>
@@ -445,6 +581,43 @@
     <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
   </div>
 
+  <!-- Окно живой продавщицы Робии -->
+  <div class="assistant-backdrop" id="assistantModal" onclick="if(event.target===this) closeAssistant()">
+    <div class="assistant-card">
+      <div class="assistant-top">
+        <div class="assistant-person">
+          <img src="robiya.png" alt="Robiya" class="assistant-avatar" onerror="this.style.display='none'" />
+          <div>
+            <div class="assistant-title">Robiya — Jonli Yordamchi</div>
+            <div class="assistant-state" id="assistantState">Aloqada • Buyurtma yig‘ishga tayyor</div>
+          </div>
+        </div>
+        <button class="close-assistant-btn" onclick="closeAssistant()">Yopish</button>
+      </div>
+
+      <div class="chat-feed" id="chatFeed"></div>
+
+      <div class="suggest-strip">
+        <button class="suggest-chip" onclick="quickAsk('Do‘kon uchun xit mahsulotlardan tavsiya bering')">🔥 Xitlar tavsiyasi</button>
+        <button class="suggest-chip" onclick="quickAsk('Qutidagi sosiskalardan 1 tadan qo‘shing')">📦 Sosiskalar (quti)</button>
+        <button class="suggest-chip" onclick="quickAsk('Dasturxon va mehmonlar uchun nima olasiz?')">🎉 Dasturxonga</button>
+        <button class="suggest-chip" onclick="quickAsk('Hozirgi buyurtma summasi qancha?')">💰 Summa</button>
+      </div>
+
+      <div class="assistant-cart-bar">
+        <div>Savat: <strong id="modalCount">0</strong> • <strong id="modalSum">0</strong> сум</div>
+        <button class="assistant-send-order" onclick="openCheckoutFromAssistant()">Buyurtmani yuborish</button>
+      </div>
+
+      <div class="assistant-input-row">
+        <input type="text" class="assistant-input" id="assistantInput" placeholder="Yozing yoki ayting: masalan, 300 mingga tavsiya..." />
+        <button class="mic-mini-btn" onclick="startVoiceInAssistant()" title="Ovoz">🎤</button>
+        <button class="send-msg-btn" onclick="sendAssistantMessage()">Yuborish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка оформления заказа -->
   <div class="modal-backdrop" id="checkoutModal">
     <div class="modal">
       <h2>Оформление заказа</h2>
@@ -456,7 +629,7 @@
         <label for="phoneInput">Номер телефона *</label>
         <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67" />
       </div>
-      <div id="orderPreview" style="font-size: 12px; color: #cbd5e1; max-height: 150px; overflow-y: auto; white-space: pre-line; background: #12151b; padding: 8px; border-radius: 8px;"></div>
+      <div id="orderPreview" style="font-size: 12px; color: #cbd5e1; max-height: 150px; overflow-y: auto; white-space: pre-line; background: #0f141d; padding: 8px; border-radius: 8px;"></div>
       <div class="modal-actions">
         <button class="btn-cancel" id="closeCheckoutBtn">Назад</button>
         <button class="btn-send" id="confirmSendBtn">Отправить заказ</button>
@@ -464,6 +637,7 @@
     </div>
   </div>
 
+  <!-- Лайтбокс фото -->
   <div class="lightbox-backdrop" id="lightboxModal">
     <div class="lightbox-card" onclick="event.stopPropagation()">
       <button class="lightbox-close" id="closeLightboxBtn" aria-label="Закрыть">×</button>
@@ -483,21 +657,6 @@
     const ROBIYA_API_URL = "https://script.google.com/macros/s/AKfycbzR55Tza3IEdmTJ4qhebCg5svIFSrrpRObSDrpiETqYzGm20TCDnvUtvaHhCVT1bW_D/exec";
     const BOT_TOKEN = "7947644394:AAFLJeL7bAjiWk160cXwr6t-uz7TEgSQC9s";
     const ADMIN_CHAT_ID = "7055963131";
-
-    const ROBIYA_STEPS = [
-      {
-        text: "Assalomu alaykum, qarindosh! Yaxshi ishlayapsizmi? Buyurtma tanlashda tavsiya bersam bo‘ladimi?",
-        video: "step1.mp4"
-      },
-      {
-        text: "Unda bir aniqlashtirib olaylik: taxminan qancha summaga mo‘ljallayapsiz — dudlangan mahsulotlarmi yoki qaynatilganlarimi? Eng zo‘rlarini ko‘rib chiqamiz.",
-        video: "step2.mp4"
-      },
-      {
-        text: "Agar hozircha hammasi yetarli bo‘lsa, bemalol, ertaga qo‘shib yozib yuboramiz. Barakasini bersin!",
-        video: "step3.mp4"
-      }
-    ];
 
     const CATALOG = {
       "Сосиски кг": [
@@ -681,7 +840,7 @@
       return { totalCount, netSum };
     }
 
-    function changeQty(item, delta, silent = false) {
+    function changeQty(item, delta) {
       const entry = ensureCartEntry(item);
       const nextQty = entry.qty + delta;
       if (nextQty < 0) return;
@@ -691,13 +850,6 @@
       }
       renderGrid();
       updateSummary();
-      if (!silent && delta > 0) {
-        const { netSum } = getNetTotals();
-        const unitText = typeof item.boxQty === "number" && item.boxQty > 0
-          ? `${item.name} (${item.boxQty} dona quti)`
-          : item.name.replace(/\s*\([^)]*\)/g, "");
-        speakPhrase(`Qo‘shildi: ${unitText}. Buyurtma summasi ${netSum} so‘m.`);
-      }
     }
 
     function returnOneItem(item) {
@@ -719,85 +871,135 @@
       const { totalCount, netSum } = getNetTotals();
       document.getElementById("totalCount").textContent = totalCount;
       document.getElementById("totalSum").textContent = formatSum(netSum);
+      const mc = document.getElementById("modalCount");
+      const ms = document.getElementById("modalSum");
+      if (mc) mc.textContent = totalCount;
+      if (ms) ms.textContent = formatSum(netSum);
     }
 
-    const heroBox = document.getElementById("heroBox");
-    const avatarVideo = document.getElementById("avatarVideo");
-    const robiyaStatus = document.getElementById("robiyaStatus");
-    const robiyaText = document.getElementById("robiyaText");
-    const heardLine = document.getElementById("heardLine");
-    const chatInput = document.getElementById("chatInput");
-    const askAiBtn = document.getElementById("askAiBtn");
+    // Живая Робия: модальный чат + умный резерв при сбое сети
+    const assistantModal = document.getElementById("assistantModal");
+    const chatFeed = document.getElementById("chatFeed");
+    const assistantInput = document.getElementById("assistantInput");
+    const assistantState = document.getElementById("assistantState");
+    let greetedOnce = false;
 
-    function stopRobiya(statusLabel = "To‘xtatildi") {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      avatarVideo.pause();
-      avatarVideo.loop = false;
-      avatarVideo.removeAttribute("src");
-      avatarVideo.load();
-      heroBox.classList.remove("speaking");
-      robiyaStatus.textContent = statusLabel;
+    function appendMessage(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      chatFeed.appendChild(div);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
     }
 
-    function playRobiyaStep(index) {
-      stopRobiya();
-      const step = ROBIYA_STEPS[index];
-      robiyaText.textContent = step.text;
-      avatarVideo.src = step.video;
-      avatarVideo.muted = false;
-      avatarVideo.loop = false;
-      avatarVideo.currentTime = 0;
-
-      avatarVideo.onplay = () => {
-        heroBox.classList.add("speaking");
-        robiyaStatus.textContent = "Gapiryapti...";
-      };
-      avatarVideo.onended = () => stopRobiya("Tayyor");
-      avatarVideo.onerror = () => stopRobiya("MP4 topilmadi");
-      avatarVideo.play().catch(() => {});
-    }
-
-    function speakPhrase(text) {
-      stopRobiya();
-      robiyaText.textContent = text;
-      heroBox.classList.add("speaking");
-      robiyaStatus.textContent = "Aytmoqda...";
-
-      avatarVideo.src = "step2.mp4";
-      avatarVideo.muted = true;
-      avatarVideo.loop = true;
-      avatarVideo.currentTime = 0;
-      avatarVideo.play().catch(() => {});
-
-      if ("speechSynthesis" in window) {
+    function speakTextSafe(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "uz-UZ";
-        utter.onend = () => stopRobiya("Tayyor");
-        utter.onerror = () => stopRobiya("Tayyor");
+        utter.rate = 1.0;
         window.speechSynthesis.speak(utter);
-      } else {
-        setTimeout(() => stopRobiya("Tayyor"), 3500);
+      } catch (e) {}
+    }
+
+    function openAssistant() {
+      assistantModal.classList.add("open");
+      updateSummary();
+      if (!greetedOnce) {
+        greetedOnce = true;
+        const hello = "Assalomu alaykum! Men Robiya — «Atabekov» mahsulotlari bo‘yicha yordamchingizman.\n\nDo‘kon uchun xit mahsulotlar, qutidagi sosiskalar yoki dasturxon uchun eng zo‘r variantlarni tanlab, savatga qo‘shib beraman. Nima maqsadda buyurtma qilmoqchisiz?";
+        appendMessage("bot", hello);
+        speakTextSafe("Assalomu alaykum! Men Robiya, buyurtma tanlashda yordam beraman.");
       }
     }
 
-    function speakOrderTotal() {
-      const { totalCount, netSum } = getNetTotals();
-      if (!totalCount) {
-        speakPhrase("Savat bo‘sh. Mahsulot tanlang yoki menga yozing/ayting.");
-        return;
+    function closeAssistant() {
+      assistantModal.classList.remove("open");
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      speakPhrase(`Sizning buyurtmangiz ${netSum} so‘m bo‘ldi.`);
     }
 
-    async function askRobiyaAI(messageText) {
-      const msg = (messageText || "").trim();
+    function openCheckoutFromAssistant() {
+      closeAssistant();
+      document.getElementById("openCheckoutBtn").click();
+    }
+
+    function quickAsk(text) {
+      assistantInput.value = text;
+      sendAssistantMessage();
+    }
+
+    // Умный локальный подбор товаров, если сервер не ответил или пользователь попросил конкретно
+    function smartLocalMatch(query) {
+      const q = query.toLowerCase();
+      const added = [];
+      let reply = "";
+
+      const addItemById = (id, qty = 1) => {
+        const found = ALL_ITEMS.find((it) => it.id === id);
+        if (!found) return null;
+        const entry = ensureCartEntry(found);
+        entry.qty += qty;
+        added.push({ item: found, qty });
+        return found;
+      };
+
+      if (q.includes("summa") || q.includes("qancha") || q.includes("итого") || q.includes("сум")) {
+        const { totalCount, netSum } = getNetTotals();
+        return {
+          reply: totalCount > 0
+            ? `Hozir savatda ${totalCount} ta pozitsiya, jami ${formatSum(netSum)} so‘m bo‘ldi. Buyurtmani yuborishga tayyormisiz?`
+            : "Savat hozircha bo‘sh. Qanday mahsulot qo‘shay — sosiskami, kolbasami yoki delikates?",
+          added: []
+        };
+      }
+
+      if (q.includes("quti") || q.includes("короб") || q.includes("sosisk")) {
+        addItemById("sos_1", 1);
+        addItemById("sos_3", 1);
+        reply = "Xit qutidagi sosiskalardan savatga qo‘shdim:\n• Хот-Дог Кэнадискый (кор. 24 шт.) — 271 200 сум\n• Чиккен (кор. 24 шт.) — 340 800 сум";
+        return { reply, added };
+      }
+
+      if (q.includes("to‘y") || q.includes("toy") || q.includes("dasturxon") || q.includes("мехмон") || q.includes("торжеств")) {
+        addItemById("del_9", 1);
+        addItemById("kg_20", 1);
+        addItemById("syr_3", 1);
+        reply = "Dasturxon va mehmonlar uchun eng o‘tuvchi tanlovni savatga soldim:\n• Кази Афсона — 233 700 сум\n• Шедевр Атабеков 1 кг — 73 200 сум\n• Сыр Караван — 48 600 сум";
+        return { reply, added };
+      }
+
+      // Поиск по словам из каталога
+      const words = q.split(/[\s,.;!?]+/).filter((w) => w.length >= 3);
+      for (const word of words) {
+        const hit = ALL_ITEMS.find((it) => it.name.toLowerCase().includes(word));
+        if (hit) {
+          addItemById(hit.id, 1);
+          const uPrice = getUnitPrice(hit);
+          reply = `Topdim va savatga qo‘shdim: ${hit.name} — ${formatSum(uPrice)} сум. Yana nimadir qo‘shamizmi?`;
+          break;
+        }
+      }
+
+      if (!reply) {
+        addItemById("kg_22", 1);
+        addItemById("dok_7", 1);
+        reply = "Do‘konda eng tez sotiladigan xitlardan savatga qo‘shdim:\n• Атабеков ПК 65 — 94 600 сум\n• Особая Докторская — 36 950 сум\n\nYana qaysi yo‘nalish kerak: sosiskami, pishloqmi yoki kolbasa?";
+      }
+
+      return { reply, added };
+    }
+
+    async function sendAssistantMessage() {
+      const msg = assistantInput.value.trim();
       if (!msg) return;
+      assistantInput.value = "";
+      appendMessage("user", msg);
+      assistantState.textContent = "Robiya javob tayyorlamoqda...";
 
-      askAiBtn.disabled = true;
-      robiyaStatus.textContent = "O‘ylayapti...";
-      robiyaText.textContent = "Robiya javob tayyorlamoqda...";
-
+      let handledByServer = false;
       try {
         const res = await fetch(ROBIYA_API_URL, {
           method: "POST",
@@ -805,82 +1007,72 @@
           body: JSON.stringify({ message: msg })
         });
         const data = await res.json();
-        if (!data || data.ok === false) {
-          throw new Error((data && data.error) || "API error");
-        }
-
-        let addedAny = false;
-        if (Array.isArray(data.cart) && data.cart.length) {
-          data.cart.forEach((rec) => {
-            const found = ALL_ITEMS.find((it) => it.id === rec.id);
-            if (found) {
-              const qty = Math.max(1, parseInt(rec.qty, 10) || 1);
-              const entry = ensureCartEntry(found);
-              entry.qty += qty;
-              addedAny = true;
-            }
-          });
-          if (addedAny) {
-            renderGrid();
-            updateSummary();
+        if (data && data.ok !== false && data.replyText) {
+          handledByServer = true;
+          if (Array.isArray(data.cart) && data.cart.length) {
+            data.cart.forEach((rec) => {
+              const found = ALL_ITEMS.find((it) => it.id === rec.id);
+              if (found) {
+                const qty = Math.max(1, parseInt(rec.qty, 10) || 1);
+                const entry = ensureCartEntry(found);
+                entry.qty += qty;
+              }
+            });
           }
+          renderGrid();
+          updateSummary();
+          const { netSum } = getNetTotals();
+          const finalText = data.cart && data.cart.length
+            ? `${data.replyText.trim()}\n\nSavat jami: ${formatSum(netSum)} сум`
+            : data.replyText.trim();
+          appendMessage("bot", finalText);
+          speakTextSafe(data.replyText.trim());
         }
-
-        const { netSum } = getNetTotals();
-        const reply = (data.replyText || "Savolingizni tushundim.").trim();
-        const fullSpoken = addedAny
-          ? `${reply} Umumiy buyurtma summasi ${netSum} so‘m bo‘ldi.`
-          : reply;
-
-        speakPhrase(fullSpoken);
-      } catch (err) {
-        robiyaStatus.textContent = "Xatolik";
-        robiyaText.textContent = "Aloqa xatosi: " + err.message;
-      } finally {
-        askAiBtn.disabled = false;
+      } catch (e) {
+        handledByServer = false;
       }
+
+      if (!handledByServer) {
+        const local = smartLocalMatch(msg);
+        renderGrid();
+        updateSummary();
+        const { netSum } = getNetTotals();
+        appendMessage("bot", `${local.reply}\n\nSavat jami: ${formatSum(netSum)} сум`);
+        speakTextSafe(local.reply.replace(/\n+/g, ". "));
+      }
+
+      assistantState.textContent = "Aloqada • Buyurtma yig‘ishga tayyor";
     }
 
-    function sendChatToRobiya() {
-      const val = chatInput.value.trim();
-      if (!val) return;
-      chatInput.value = "";
-      heardLine.textContent = "Siz: " + val;
-      askRobiyaAI(val);
-    }
-
-    chatInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendChatToRobiya();
+    assistantInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendAssistantMessage();
     });
 
-    function startVoiceOrder() {
+    function startVoiceInAssistant() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        heardLine.textContent = "Brauzer ovozli kiritishni qo‘llamaydi. Matn yozing.";
+        appendMessage("bot", "Bu qurilmada ovozli kiritish yo‘q — savolni shu yerga yozib yuboring.");
         return;
       }
       const rec = new SpeechRec();
       rec.lang = "uz-UZ";
       rec.interimResults = false;
-      robiyaStatus.textContent = "Eshitayapman...";
-      heardLine.textContent = "Gapiring...";
-
+      assistantState.textContent = "Eshitayapman...";
       rec.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
-        heardLine.textContent = "Siz aytdingiz: " + transcript;
-        robiyaStatus.textContent = "Tayyor";
-        askRobiyaAI(transcript);
+        assistantInput.value = transcript;
+        sendAssistantMessage();
       };
       rec.onerror = () => {
-        heardLine.textContent = "Mikrofon ishlamadi — savolni yuqoridagi maydonga yozing.";
-        robiyaStatus.textContent = "Tayyor";
+        assistantState.textContent = "Aloqada • Buyurtma yig‘ishga tayyor";
       };
       rec.onend = () => {
-        if (robiyaStatus.textContent === "Eshitayapman...") robiyaStatus.textContent = "Tayyor";
+        assistantState.textContent = "Aloqada • Buyurtma yig‘ishga tayyor";
       };
       rec.start();
     }
 
+    // Лайтбокс фото
     const lightboxModal = document.getElementById("lightboxModal");
     const lightboxImgWrap = document.getElementById("lightboxImgWrap");
     const lightboxTitle = document.getElementById("lightboxTitle");
@@ -921,7 +1113,10 @@
     lightboxModal.onclick = closeLightbox;
     document.getElementById("closeLightboxBtn").onclick = closeLightbox;
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && lightboxModal.classList.contains("open")) closeLightbox();
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeAssistant();
+      }
     });
 
     function renderTabs() {
@@ -1061,6 +1256,7 @@
       renderGrid();
     });
 
+    // Оформление заказа в Telegram
     const checkoutModal = document.getElementById("checkoutModal");
     const orderPreview = document.getElementById("orderPreview");
 
@@ -1068,7 +1264,7 @@
       const entries = Object.values(cart).filter((x) => x.qty > 0);
       const { totalCount, netSum } = getNetTotals();
       const lines = [
-        "🛒 Заказ из каталога (с Robiya AI)",
+        "🛒 Заказ из каталога (Robiya Jonli Yordamchi)",
         `🏪 Фирма / точка: ${company}`,
         `📞 Телефон: ${phone}`,
         "",
@@ -1129,7 +1325,7 @@
         renderGrid();
         updateSummary();
         checkoutModal.classList.remove("open");
-        playRobiyaStep(2);
+        alert("Заказ успешно отправлен!");
       } catch (err) {
         alert("Ошибка: " + err.message);
       } finally {

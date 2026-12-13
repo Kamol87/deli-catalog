@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Каталог заказов и Robiya</title>
+  <title>Каталог заказов и Robiya AI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -78,9 +78,25 @@
       border-radius: 12px;
       padding: 10px;
       font-size: 13px;
-      line-height: 1.4;
-      min-height: 82px;
+      line-height: 1.42;
+      min-height: 92px;
+      max-height: 180px;
+      overflow-y: auto;
       white-space: pre-line;
+    }
+    .chat-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #333c4d;
+      background: #12151b;
+      color: #fff;
+      font-size: 13px;
     }
     .robiya-controls {
       display: flex;
@@ -399,14 +415,19 @@
         <video id="avatarVideo" playsinline></video>
         <div class="status-pill" id="robiyaStatus">Tayyor</div>
       </div>
-      <div class="subtitle-box" id="robiyaText">Assalomu alaykum! Katalogdan tanlang yoki ovozda mahsulot nomini ayting.</div>
+      <div class="subtitle-box" id="robiyaText">Assalomu alaykum! Katalog bo‘yicha savol bering, tavsiya so‘rang yoki buyurtmani ayting.</div>
+    </div>
+
+    <div class="chat-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Masalan: To‘yga 400 ming so‘mga nima olasiz?" />
+      <button class="r-btn green" id="askAiBtn" onclick="sendChatToRobiya()">Yuborish</button>
     </div>
 
     <div class="robiya-controls">
       <button class="r-btn green" onclick="playRobiyaStep(0)">1. Salomlashish</button>
       <button class="r-btn" onclick="playRobiyaStep(1)">2. Tavsiya</button>
       <button class="r-btn" onclick="speakOrderTotal()">🔊 Summani aytish</button>
-      <button class="r-btn blue" onclick="startVoiceOrder()">🎤 Ovozda buyurtma</button>
+      <button class="r-btn blue" onclick="startVoiceOrder()">🎤 Ovozda muloqot</button>
       <button class="r-btn red" onclick="stopRobiya()">⏹ To‘xtatish</button>
     </div>
     <div class="heard-line" id="heardLine"></div>
@@ -459,6 +480,7 @@
       window.Telegram.WebApp.expand();
     }
 
+    const ROBIYA_API_URL = "https://script.google.com/macros/s/AKfycbxvmgKskGNrZR3hX1WhPJDDTGExxmlxDziVhvfR5eQN16SyhErqy973rs9y2Ov8Pomm/exec";
     const BOT_TOKEN = "7947644394:AAFLJeL7bAjiWk160cXwr6t-uz7TEgSQC9s";
     const ADMIN_CHAT_ID = "7055963131";
 
@@ -489,16 +511,16 @@
         { id: "skg_9", name: "Молочные Атабеков (за кг)", price: 71700, photo: "molat.jpg", returnable: true }
       ],
       "Сосиски": [
-        { id: "sos_1", name: "Хот-Дог Кэнадискый", price: 11300, photo: "can.jpg", returnable: true },
+        { id: "sos_1", name: "Хот-Дог Кэнадискый", price: 11300, boxQty: 24, boxPrice: 271200, photo: "can.jpg", returnable: true },
         { id: "sos_2", name: "Охотничьи ТК (выход 150 г)", price: 11340, photo: "tkox.jpg", returnable: true },
-        { id: "sos_3", name: "Чиккен", price: 14200, photo: "cik.jpg", returnable: true },
-        { id: "sos_4", name: "Атабеков Canada", price: 25100, photo: "can.jpg", returnable: true },
-        { id: "sos_5", name: "Hot Dog America", price: 25900, photo: "ame.jpg", returnable: true },
-        { id: "sos_6", name: "Сыром Атабеков", price: 27800, photo: "cansir.jpg", returnable: true },
-        { id: "sos_7", name: "Бир Зумда", price: 29400, photo: "bir.jpg", returnable: true },
-        { id: "sos_8", name: "С Сыром", price: 18720, photo: "cansir.jpg", returnable: true },
+        { id: "sos_3", name: "Чиккен", price: 14200, boxQty: 24, boxPrice: 340800, photo: "cik.jpg", returnable: true },
+        { id: "sos_4", name: "Атабеков Canada", price: 25100, boxQty: 24, boxPrice: 602400, photo: "can.jpg", returnable: true },
+        { id: "sos_5", name: "Hot Dog America", price: 25900, boxQty: 12, boxPrice: 310800, photo: "ame.jpg", returnable: true },
+        { id: "sos_6", name: "Сыром Атабеков", price: 27800, boxQty: 24, boxPrice: 667200, photo: "cansir.jpg", returnable: true },
+        { id: "sos_7", name: "Бир Зумда", price: 29400, boxQty: 12, boxPrice: 352800, photo: "bir.jpg", returnable: true },
+        { id: "sos_8", name: "С Сыром", price: 18720, boxQty: 24, boxPrice: 449280, photo: "cansir.jpg", returnable: true },
         { id: "sos_9", name: "Для завтрака (за кг, выход 450 г)", price: 14625, photo: "dlya.jpg", returnable: true },
-        { id: "sos_10", name: "Пиканто", price: 35300, photo: "pikant.jpg", returnable: true },
+        { id: "sos_10", name: "Пиканто", price: 35300, boxQty: 12, boxPrice: 423600, photo: "pikant.jpg", returnable: true },
         { id: "sos_11", name: "Молочные Атабеков 0.5 кг", price: 35850, photo: "molat.jpg", returnable: true },
         { id: "sos_12", name: "Сарделька Рикко (выход 0.6)", price: 45720, photo: "sardat.jpg", returnable: true },
         { id: "sos_13", name: "Сарделька 1.1 кг", price: 46750, photo: "sard.jpg", returnable: true },
@@ -614,10 +636,19 @@
     );
 
     function getUnitPrice(item) {
+      if (typeof item.boxQty === "number" && item.boxQty > 0) {
+        return typeof item.boxPrice === "number" && item.boxPrice > 0
+          ? item.boxPrice
+          : item.price * item.boxQty;
+      }
       if (typeof item.outputKg === "number" && item.outputKg > 0) {
         return Math.round(item.price * item.outputKg);
       }
       return item.price;
+    }
+
+    function getUnitLabel(item) {
+      return typeof item.boxQty === "number" && item.boxQty > 0 ? "кор." : "шт.";
     }
 
     function isReturnAllowed(item) {
@@ -650,7 +681,7 @@
       return { totalCount, netSum };
     }
 
-    function changeQty(item, delta) {
+    function changeQty(item, delta, silent = false) {
       const entry = ensureCartEntry(item);
       const nextQty = entry.qty + delta;
       if (nextQty < 0) return;
@@ -660,9 +691,12 @@
       }
       renderGrid();
       updateSummary();
-      if (delta > 0) {
+      if (!silent && delta > 0) {
         const { netSum } = getNetTotals();
-        speakPhrase(`Qo‘shildi: ${item.name.replace(/\s*\([^)]*\)/g, "")}. Buyurtma summasi ${netSum} so‘m.`);
+        const unitText = typeof item.boxQty === "number" && item.boxQty > 0
+          ? `${item.name} (${item.boxQty} dona quti)`
+          : item.name.replace(/\s*\([^)]*\)/g, "");
+        speakPhrase(`Qo‘shildi: ${unitText}. Buyurtma summasi ${netSum} so‘m.`);
       }
     }
 
@@ -687,12 +721,13 @@
       document.getElementById("totalSum").textContent = formatSum(netSum);
     }
 
-    // Робия: видео + озвучка суммы
     const heroBox = document.getElementById("heroBox");
     const avatarVideo = document.getElementById("avatarVideo");
     const robiyaStatus = document.getElementById("robiyaStatus");
     const robiyaText = document.getElementById("robiyaText");
     const heardLine = document.getElementById("heardLine");
+    const chatInput = document.getElementById("chatInput");
+    const askAiBtn = document.getElementById("askAiBtn");
 
     function stopRobiya(statusLabel = "To‘xtatildi") {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -742,64 +777,102 @@
         utter.onerror = () => stopRobiya("Tayyor");
         window.speechSynthesis.speak(utter);
       } else {
-        setTimeout(() => stopRobiya("Tayyor"), 3000);
+        setTimeout(() => stopRobiya("Tayyor"), 3500);
       }
     }
 
     function speakOrderTotal() {
       const { totalCount, netSum } = getNetTotals();
       if (!totalCount) {
-        speakPhrase("Savat bo‘sh. Mahsulot tanlang yoki nomini ayting.");
+        speakPhrase("Savat bo‘sh. Mahsulot tanlang yoki menga yozing/ayting.");
         return;
       }
       speakPhrase(`Sizning buyurtmangiz ${netSum} so‘m bo‘ldi.`);
     }
 
-    function addByVoiceQuery(rawQuery) {
-      const q = (rawQuery || "").toLowerCase().trim();
-      if (!q) return;
-      const qtyMatch = q.match(/(\d+)/);
-      const qty = qtyMatch ? Math.max(1, Math.min(30, parseInt(qtyMatch[1], 10))) : 1;
+    async function askRobiyaAI(messageText) {
+      const msg = (messageText || "").trim();
+      if (!msg) return;
 
-      const found =
-        ALL_ITEMS.find((it) => it.name.toLowerCase().includes(q)) ||
-        ALL_ITEMS.find((it) => it.category.toLowerCase().includes(q)) ||
-        ALL_ITEMS.find((it) =>
-          q.split(/\s+/).some((w) => w.length > 2 && it.name.toLowerCase().includes(w))
-        );
+      askAiBtn.disabled = true;
+      robiyaStatus.textContent = "O‘ylayapti...";
+      robiyaText.textContent = "Robiya javob tayyorlamoqda...";
 
-      if (!found) {
-        speakPhrase(`“${rawQuery}” topilmadi. Boshqa nom ayting.`);
-        return;
+      try {
+        const res = await fetch(ROBIYA_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "API error");
+        }
+
+        let addedAny = false;
+        if (Array.isArray(data.cart) && data.cart.length) {
+          data.cart.forEach((rec) => {
+            const found = ALL_ITEMS.find((it) => it.id === rec.id);
+            if (found) {
+              const qty = Math.max(1, parseInt(rec.qty, 10) || 1);
+              const entry = ensureCartEntry(found);
+              entry.qty += qty;
+              addedAny = true;
+            }
+          });
+          if (addedAny) {
+            renderGrid();
+            updateSummary();
+          }
+        }
+
+        const { netSum } = getNetTotals();
+        const reply = (data.replyText || "Savolingizni tushundim.").trim();
+        const fullSpoken = addedAny
+          ? `${reply} Umumiy buyurtma summasi ${netSum} so‘m bo‘ldi.`
+          : reply;
+
+        speakPhrase(fullSpoken);
+      } catch (err) {
+        robiyaStatus.textContent = "Xatolik";
+        robiyaText.textContent = "Aloqa xatosi: " + err.message;
+      } finally {
+        askAiBtn.disabled = false;
       }
-      const entry = ensureCartEntry(found);
-      entry.qty += qty;
-      renderGrid();
-      updateSummary();
-      const { netSum } = getNetTotals();
-      speakPhrase(`Qo‘shildi: ${found.name.replace(/\s*\([^)]*\)/g, "")}, ${qty} dona. Jami: ${netSum} so‘m.`);
     }
+
+    function sendChatToRobiya() {
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = "";
+      heardLine.textContent = "Siz: " + val;
+      askRobiyaAI(val);
+    }
+
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendChatToRobiya();
+    });
 
     function startVoiceOrder() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        heardLine.textContent = "Brauzer ovozli kiritishni qo‘llamaydi.";
+        heardLine.textContent = "Brauzer ovozli kiritishni qo‘llamaydi. Matn yozing.";
         return;
       }
       const rec = new SpeechRec();
       rec.lang = "uz-UZ";
       rec.interimResults = false;
       robiyaStatus.textContent = "Eshitayapman...";
-      heardLine.textContent = "Mahsulot nomini ayting...";
+      heardLine.textContent = "Gapiring...";
 
       rec.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
         heardLine.textContent = "Siz aytdingiz: " + transcript;
         robiyaStatus.textContent = "Tayyor";
-        addByVoiceQuery(transcript);
+        askRobiyaAI(transcript);
       };
       rec.onerror = () => {
-        heardLine.textContent = "Mikrofon ruxsatini tekshiring.";
+        heardLine.textContent = "Mikrofon ishlamadi — savolni yuqoridagi maydonga yozing.";
         robiyaStatus.textContent = "Tayyor";
       };
       rec.onend = () => {
@@ -808,7 +881,6 @@
       rec.start();
     }
 
-    // Лайтбокс фото
     const lightboxModal = document.getElementById("lightboxModal");
     const lightboxImgWrap = document.getElementById("lightboxImgWrap");
     const lightboxTitle = document.getElementById("lightboxTitle");
@@ -830,7 +902,9 @@
         lightboxImgWrap.innerHTML = '<div style="padding:24px;color:#9aa5b4;font-size:14px;">Фото скоро</div>';
       }
       lightboxTitle.textContent = item.name;
-      if (typeof item.outputKg === "number" && item.outputKg > 0) {
+      if (typeof item.boxQty === "number" && item.boxQty > 0) {
+        lightboxMeta.textContent = `В коробке: ${item.boxQty} шт. · Цена за коробку: ${formatSum(unitPrice)} сум`;
+      } else if (typeof item.outputKg === "number" && item.outputKg > 0) {
         lightboxMeta.textContent = `${formatSum(item.price)} сум/кг · Выход: ${item.outputKg} кг · Сумма выхода: ${formatSum(unitPrice)} сум`;
       } else {
         lightboxMeta.textContent = `${formatSum(item.price)} сум`;
@@ -886,6 +960,7 @@
         const entry = cart[item.id] || { qty: 0, returnedQty: 0 };
         const canReturn = isReturnAllowed(item);
         const unitPrice = getUnitPrice(item);
+        const isBox = typeof item.boxQty === "number" && item.boxQty > 0;
 
         const card = document.createElement("div");
         card.className = "card";
@@ -909,17 +984,23 @@
 
         const title = document.createElement("div");
         title.className = "title";
-        title.textContent = item.name;
+        title.textContent = isBox ? `${item.name} (кор. ${item.boxQty} шт.)` : item.name;
 
         const price = document.createElement("div");
         price.className = "price";
-        price.textContent = typeof item.outputKg === "number" && item.outputKg > 0
-          ? `${formatSum(item.price)} сум/кг (выход ${item.outputKg} кг)`
-          : `${formatSum(item.price)} сум`;
+        if (isBox) {
+          price.textContent = `Коробка ${item.boxQty} шт.: ${formatSum(unitPrice)} сум`;
+        } else if (typeof item.outputKg === "number" && item.outputKg > 0) {
+          price.textContent = `${formatSum(item.price)} сум/кг (выход ${item.outputKg} кг)`;
+        } else {
+          price.textContent = `${formatSum(item.price)} сум`;
+        }
 
         const outputInfo = document.createElement("div");
         outputInfo.className = "output-info";
-        outputInfo.textContent = `Цена за шт./выход: ${formatSum(unitPrice)} сум`;
+        outputInfo.textContent = isBox
+          ? `К оплате за 1 коробку: ${formatSum(unitPrice)} сум`
+          : `Цена за шт./выход: ${formatSum(unitPrice)} сум`;
 
         card.appendChild(photoBox);
         card.appendChild(title);
@@ -980,7 +1061,6 @@
       renderGrid();
     });
 
-    // Оформление заказа в Telegram
     const checkoutModal = document.getElementById("checkoutModal");
     const orderPreview = document.getElementById("orderPreview");
 
@@ -988,7 +1068,7 @@
       const entries = Object.values(cart).filter((x) => x.qty > 0);
       const { totalCount, netSum } = getNetTotals();
       const lines = [
-        "🛒 Заказ из каталога (с Robiya)",
+        "🛒 Заказ из каталога (с Robiya AI)",
         `🏪 Фирма / точка: ${company}`,
         `📞 Телефон: ${phone}`,
         "",
@@ -996,10 +1076,12 @@
       ];
       entries.forEach(({ item, qty, returnedQty }, idx) => {
         const unitPrice = getUnitPrice(item);
+        const unitLabel = getUnitLabel(item);
         const effRet = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
         const lineSum = qty * unitPrice - effRet * unitPrice;
+        const boxNote = typeof item.boxQty === "number" && item.boxQty > 0 ? ` [кор. ${item.boxQty} шт.]` : "";
         lines.push(
-          `${idx + 1}. ${item.name} — ${qty} шт.${effRet > 0 ? ` (возврат ${effRet})` : ""} = ${formatSum(lineSum)} сум`
+          `${idx + 1}. ${item.name}${boxNote} — ${qty} ${unitLabel}.${effRet > 0 ? ` (возврат ${effRet} ${unitLabel}.)` : ""} = ${formatSum(lineSum)} сум`
         );
       });
       lines.push("", `📊 Позиций: ${totalCount}`, `💰 Итого: ${formatSum(netSum)} сум`);

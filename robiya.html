@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Robiya — Buyurtma yordamchisi</title>
+  <title>Robiya — Buyurtma va Telegram yordamchi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -14,20 +15,20 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 16px;
+      padding: 14px;
     }
     .phone {
       width: 100%;
       max-width: 440px;
       background: #1f2937;
-      border-radius: 28px;
+      border-radius: 26px;
       overflow: hidden;
       box-shadow: 0 20px 50px rgba(0,0,0,0.5);
       border: 1px solid #374151;
     }
     .hero {
       position: relative;
-      height: 310px;
+      height: 280px;
       background: #0f172a;
       overflow: hidden;
     }
@@ -52,8 +53,8 @@
     }
     .status-badge {
       position: absolute;
-      top: 14px;
-      left: 14px;
+      top: 12px;
+      left: 12px;
       background: rgba(17, 24, 39, 0.85);
       backdrop-filter: blur(6px);
       padding: 6px 12px;
@@ -74,16 +75,16 @@
       background: #f59e0b;
       box-shadow: 0 0 10px #f59e0b;
     }
-    .panel { padding: 16px; }
+    .panel { padding: 14px; }
     .subtitle-box {
       background: #111827;
-      border-radius: 16px;
-      padding: 12px 14px;
-      font-size: 14px;
-      line-height: 1.45;
-      min-height: 76px;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.42;
+      min-height: 68px;
       border: 1px solid #374151;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       white-space: pre-line;
     }
     .cart-box {
@@ -91,7 +92,7 @@
       border: 1px solid #374151;
       border-radius: 14px;
       padding: 10px 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 13px;
     }
     .cart-header {
@@ -106,7 +107,7 @@
       overflow-y: auto;
       font-size: 12px;
       color: #e5e7eb;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .quick-row {
       display: flex;
@@ -119,7 +120,7 @@
       color: #e2e8f0;
       border: 1px solid #3b4963;
       border-radius: 999px;
-      padding: 6px 10px;
+      padding: 5px 10px;
       font-size: 12px;
       cursor: pointer;
     }
@@ -139,6 +140,7 @@
     .btn-primary { background: #10b981; color: #06281e; grid-column: span 2; }
     .btn-step { background: #374151; color: #f9fafb; }
     .btn-mic { background: #2563eb; color: #ffffff; grid-column: span 2; }
+    .btn-send { background: #16a34a; color: #ffffff; grid-column: span 2; }
     .btn-clear { background: #374151; color: #fca5a5; }
     .btn-stop { background: #7f1d1d; color: #fecaca; }
     .heard {
@@ -147,6 +149,38 @@
       margin-top: 8px;
       min-height: 16px;
     }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 17px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #fff;
+      font-size: 14px;
+    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -179,10 +213,11 @@
       </div>
 
       <div class="btn-grid">
-        <button class="action btn-primary" onclick="playStep(0, true)">1. Salomlashish va taklif</button>
-        <button class="action btn-step" onclick="playStep(1, true)">2. Summa va assortiment</button>
-        <button class="action btn-step" onclick="playStep(2, true)">3. Buyurtmani yakunlash</button>
+        <button class="action btn-primary" onclick="playStep(0)">1. Salomlashish va taklif</button>
+        <button class="action btn-step" onclick="playStep(1)">2. Summa va assortiment</button>
+        <button class="action btn-step" onclick="announceTotal()">🔊 Summani aytish</button>
         <button class="action btn-mic" onclick="startListening()">🎤 Ovozda buyurtma berish</button>
+        <button class="action btn-send" onclick="openSendModal()">✅ Buyurtmani Kamolga yuborish</button>
         <button class="action btn-clear" onclick="clearCart()">🗑 Savatni tozalash</button>
         <button class="action btn-stop" onclick="stopAll()">⏹ To‘xtatish</button>
       </div>
@@ -191,7 +226,34 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="sendModal">
+    <div class="modal">
+      <h3>Buyurtmani tasdiqlash</h3>
+      <div class="field">
+        <label for="shopInput">Do‘kon yoki firma nomi *</label>
+        <input type="text" id="shopInput" placeholder="Masalan: Market №3" />
+      </div>
+      <div class="field">
+        <label for="phoneInput">Telefon raqam *</label>
+        <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67" />
+      </div>
+      <div id="orderPreview" style="font-size:12px;color:#cbd5e1;max-height:130px;overflow-y:auto;white-space:pre-line;background:#111827;padding:8px;border-radius:8px;"></div>
+      <div class="modal-actions">
+        <button class="action btn-step" style="flex:1" onclick="closeSendModal()">Orqaga</button>
+        <button class="action btn-send" style="flex:2" id="confirmOrderBtn" onclick="sendOrderToTelegram()">Yuborish</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const BOT_TOKEN = "7947644394:AAFLJeL7bAjiWk160cXwr6t-uz7TEgSQC9s";
+    const ADMIN_CHAT_ID = "7055963131";
+
     const STEPS = [
       {
         text: "Assalomu alaykum, qarindosh! Yaxshi ishlayapsizmi? Juda zo‘r bo‘ldi kelganingiz. Buyurtma tanlashda tavsiya bersam bo‘ladimi?",
@@ -355,23 +417,23 @@
       return Number(n || 0).toLocaleString("ru-RU").replace(/,/g, " ");
     }
 
-    function renderCart() {
+    function getCartTotals() {
       const entries = Object.values(cart).filter((x) => x.qty > 0);
-      const countEl = document.getElementById("cartCount");
-      const totalEl = document.getElementById("cartTotal");
-      const itemsEl = document.getElementById("cartItems");
-
       const totalQty = entries.reduce((s, x) => s + x.qty, 0);
       const totalSum = entries.reduce((s, x) => s + x.qty * x.item.unitPrice, 0);
+      return { entries, totalQty, totalSum };
+    }
 
-      countEl.textContent = totalQty;
-      totalEl.textContent = formatSum(totalSum);
+    function renderCart() {
+      const { entries, totalQty, totalSum } = getCartTotals();
+      document.getElementById("cartCount").textContent = totalQty;
+      document.getElementById("cartTotal").textContent = formatSum(totalSum);
+      const itemsEl = document.getElementById("cartItems");
 
       if (!entries.length) {
         itemsEl.textContent = "Hali mahsulot tanlanmagan.";
         return;
       }
-
       itemsEl.innerHTML = entries
         .map((x) => `• ${x.item.name} × ${x.qty} = ${formatSum(x.qty * x.item.unitPrice)} so‘m`)
         .join("<br>");
@@ -383,38 +445,68 @@
       uzText.textContent = "Savat tozalandi. Yangi buyurtma uchun mahsulot ayting.";
     }
 
-    function playStep(index, updateCaption = true) {
+    function playStep(index) {
       stopAll(false);
       const step = STEPS[index];
-      if (updateCaption) uzText.textContent = step.text;
+      uzText.textContent = step.text;
 
       avatarVideo.src = step.video;
       avatarVideo.muted = false;
+      avatarVideo.loop = false;
       avatarVideo.currentTime = 0;
 
       avatarVideo.onplay = () => {
         heroBox.classList.add("speaking");
         statusText.textContent = "Robiya gapiryapti...";
       };
-      avatarVideo.onended = () => {
-        heroBox.classList.remove("speaking");
-        avatarVideo.removeAttribute("src");
-        avatarVideo.load();
-        statusText.textContent = "Robiya tayyor";
-      };
-      avatarVideo.onerror = () => {
-        heroBox.classList.remove("speaking");
-        statusText.textContent = "MP4 topilmadi";
-      };
+      avatarVideo.onended = () => stopAll(true, "Robiya tayyor");
+      avatarVideo.onerror = () => stopAll(true, "MP4 topilmadi");
       avatarVideo.play().catch(() => {});
     }
 
-    function stopAll(clearStatus = true) {
+    // Озвучка динамической суммы с анимацией видео (без звука MP4, чтобы голос TTS был чистым)
+    function speakDynamic(text) {
+      stopAll(false);
+      uzText.textContent = text;
+      heroBox.classList.add("speaking");
+      statusText.textContent = "Robiya summani aytmoqda...";
+
+      avatarVideo.src = "step2.mp4";
+      avatarVideo.muted = true;
+      avatarVideo.loop = true;
+      avatarVideo.currentTime = 0;
+      avatarVideo.play().catch(() => {});
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "uz-UZ";
+        utter.rate = 0.98;
+        utter.onend = () => stopAll(true, "Robiya tayyor");
+        utter.onerror = () => stopAll(true, "Robiya tayyor");
+        window.speechSynthesis.speak(utter);
+      } else {
+        setTimeout(() => stopAll(true, "Robiya tayyor"), 3500);
+      }
+    }
+
+    function stopAll(clearStatus = true, label = "To‘xtatildi") {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       avatarVideo.pause();
+      avatarVideo.loop = false;
       avatarVideo.removeAttribute("src");
       avatarVideo.load();
       heroBox.classList.remove("speaking");
-      if (clearStatus) statusText.textContent = "To‘xtatildi";
+      if (clearStatus) statusText.textContent = label;
+    }
+
+    function announceTotal() {
+      const { totalQty, totalSum } = getCartTotals();
+      if (!totalQty) {
+        speakDynamic("Savat hozircha bo‘sh. Mahsulot nomini ayting yoki tugmalardan tanlang.");
+        return;
+      }
+      speakDynamic(`Sizning buyurtmangiz jami ${totalQty} dona, umumiy summa ${totalSum} so‘m bo‘ldi.`);
     }
 
     function addByQuery(rawQuery) {
@@ -422,7 +514,7 @@
       if (!q) return;
 
       const qtyMatch = q.match(/(\d+)/);
-      const qty = qtyMatch ? Math.max(1, Math.min(20, parseInt(qtyMatch[1], 10))) : 1;
+      const qty = qtyMatch ? Math.max(1, Math.min(50, parseInt(qtyMatch[1], 10))) : 1;
 
       const found =
         ALL_ITEMS.find((it) => it.name.toLowerCase().includes(q)) ||
@@ -432,8 +524,7 @@
         );
 
       if (!found) {
-        uzText.textContent = `“${rawQuery}” bo‘yicha mos mahsulot topilmadi. Boshqa nom yoki kategoriya ayting.`;
-        playStep(1, false);
+        speakDynamic(`“${rawQuery}” bo‘yicha mos mahsulot topilmadi. Boshqa nom ayting.`);
         return;
       }
 
@@ -441,11 +532,9 @@
       cart[found.id].qty += qty;
       renderCart();
 
-      const totalSum = Object.values(cart).reduce((s, x) => s + x.qty * x.item.unitPrice, 0);
-      uzText.textContent =
-        `Qo‘shildi: ${found.name} (${qty} dona × ${formatSum(found.unitPrice)} so‘m).\n` +
-        `Jami buyurtma summasi: ${formatSum(totalSum)} so‘m.`;
-      playStep(2, false);
+      const { totalSum } = getCartTotals();
+      const shortName = found.name.replace(/\s*\([^)]*\)/g, "");
+      speakDynamic(`Qo‘shildi: ${shortName}, ${qty} dona. Sizning buyurtmangiz ${totalSum} so‘m bo‘ldi.`);
     }
 
     function startListening() {
@@ -474,6 +563,75 @@
         if (statusText.textContent === "Eshitayapman...") statusText.textContent = "Robiya tayyor";
       };
       rec.start();
+    }
+
+    function buildOrderText(shop, phone) {
+      const { entries, totalQty, totalSum } = getCartTotals();
+      const lines = [
+        "🤖 Заказ через ассистента Robiya",
+        `🏪 Точка: ${shop}`,
+        `📞 Телефон: ${phone}`,
+        "",
+        "📦 Состав заказа:"
+      ];
+      entries.forEach((x, idx) => {
+        lines.push(`${idx + 1}. ${x.item.name} — ${x.qty} шт. × ${formatSum(x.item.unitPrice)} = ${formatSum(x.qty * x.item.unitPrice)} сум`);
+      });
+      lines.push("", `📊 Всего позиций: ${totalQty} шт.`, `💰 Итого: ${formatSum(totalSum)} сум`);
+      return lines.join("\n");
+    }
+
+    function openSendModal() {
+      const { totalQty } = getCartTotals();
+      if (!totalQty) {
+        alert("Avval kamida bitta mahsulot tanlang.");
+        return;
+      }
+      const shop = document.getElementById("shopInput").value.trim() || "Do‘kon";
+      const phone = document.getElementById("phoneInput").value.trim() || "ko‘rsatilmagan";
+      document.getElementById("orderPreview").textContent = buildOrderText(shop, phone);
+      document.getElementById("sendModal").classList.add("open");
+    }
+
+    function closeSendModal() {
+      document.getElementById("sendModal").classList.remove("open");
+    }
+
+    async function sendOrderToTelegram() {
+      const shop = document.getElementById("shopInput").value.trim();
+      const phone = document.getElementById("phoneInput").value.trim();
+      if (!shop || !phone) {
+        alert("Do‘kon nomi va telefon raqamini kiriting.");
+        return;
+      }
+
+      const btn = document.getElementById("confirmOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Yuborilmoqda...";
+
+      const text = buildOrderText(shop, phone);
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: ADMIN_CHAT_ID,
+            text
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.description || "Telegram error");
+
+        closeSendModal();
+        clearCart();
+        playStep(2);
+        uzText.textContent = "Buyurtmangiz Kamolga muvaffaqiyatli yuborildi! Rahmat!";
+      } catch (err) {
+        alert("Yuborishda xatolik: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Yuborish";
+      }
     }
 
     renderCart();

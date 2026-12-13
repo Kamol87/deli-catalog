@@ -3,299 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Каталог Атабеков — Robiya Jonli Yordamchi</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>Каталог Атабеков — Robiya</title>
   <style>
     * { box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, Arial, sans-serif;
       margin: 0;
-      padding: 12px 12px 104px;
+      padding: 14px 14px 96px;
       background: #0f131a;
       color: #f3f5f7;
     }
-    .header-row {
+    h1 {
+      font-size: 19px;
+      margin: 0 0 12px;
+    }
+    .robiya-bar {
+      background: #172030;
+      border: 1px solid #2b3a55;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
     }
-    h1 {
-      font-size: 19px;
-      margin: 0;
-      line-height: 1.25;
-    }
-    .robiya-bar {
-      background: linear-gradient(135deg, #182234 0%, #141923 100%);
-      border: 1px solid #2b3a55;
-      border-radius: 18px;
-      padding: 12px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
-    .robiya-mini {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-    .avatar-sm {
-      width: 54px;
-      height: 54px;
-      border-radius: 14px;
-      object-fit: cover;
-      object-position: top center;
-      border: 1.5px solid #38bdf8;
-      flex-shrink: 0;
-      background: #1e293b;
-    }
-    .robiya-meta { min-width: 0; }
-    .robiya-name {
+    .robiya-title {
       font-size: 15px;
       font-weight: 700;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .online-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 8px #10b981;
-      display: inline-block;
     }
     .robiya-sub {
       font-size: 12px;
       color: #9fb0c8;
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .jonli-btn {
+    .btn-green {
       border: none;
-      border-radius: 13px;
+      border-radius: 12px;
       padding: 11px 14px;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #042016;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
-    }
-    .jonli-btn:active { transform: scale(0.98); }
-
-    .assistant-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 14, 0.84);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 60;
-    }
-    .assistant-backdrop.open { display: flex; }
-    .assistant-card {
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      background: #151b26;
-      border: 1px solid #2c3b55;
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-    .assistant-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 12px 14px;
-      background: #1b2536;
-      border-bottom: 1px solid #29364d;
-    }
-    .assistant-person {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .assistant-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      object-fit: cover;
-      object-position: top center;
-      border: 1.5px solid #34d399;
-      background: #0f172a;
-      flex-shrink: 0;
-    }
-    .assistant-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
-    .assistant-state {
-      font-size: 11.5px;
-      color: #34d399;
-      margin-top: 1px;
-    }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .voice-play-btn {
-      border: 1px solid #34d399;
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .close-assistant-btn {
-      border: none;
-      background: #28354b;
-      color: #e2e8f0;
-      border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .chat-feed {
-      padding: 12px 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      flex: 1;
-      min-height: 220px;
-      max-height: 46vh;
-    }
-    .msg {
-      max-width: 90%;
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 13px;
-      line-height: 1.44;
-      white-space: pre-line;
-    }
-    .msg.bot {
-      align-self: flex-start;
-      background: #1f2b3f;
-      color: #f1f5f9;
-      border-bottom-left-radius: 4px;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: #2563eb;
-      color: #ffffff;
-      border-bottom-right-radius: 4px;
-    }
-    .msg-speak-link {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 8px;
-      border-radius: 7px;
-      border: 1px solid #385078;
-      background: #152033;
-      color: #93c5fd;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .suggest-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 0 14px 8px;
-    }
-    .suggest-chip {
-      border: 1px solid #324463;
-      background: #1c2638;
-      color: #cbd5e1;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 11.5px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .assistant-cart-bar {
-      margin: 0 14px 10px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: #101620;
-      border: 1px solid #263349;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
-    }
-    .assistant-send-order {
-      border: none;
-      border-radius: 9px;
-      padding: 8px 11px;
-      background: #16a34a;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .assistant-input-row {
-      display: flex;
-      gap: 6px;
-      padding: 10px 14px 14px;
-      background: #151b26;
-      border-top: 1px solid #253146;
-    }
-    .assistant-input {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid #32425c;
-      background: #0e131c;
-      color: #fff;
-      font-size: 13.5px;
-    }
-    .send-msg-btn {
-      border: none;
-      border-radius: 11px;
-      padding: 0 16px;
       background: #10b981;
-      color: #042016;
-      font-size: 13px;
+      color: #052016;
       font-weight: 800;
+      font-size: 13px;
       cursor: pointer;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid #293242;
-      background: #161c27;
-      color: #fff;
-      font-size: 14px;
-      margin-bottom: 10px;
     }
     .tabs {
       display: flex;
@@ -305,19 +55,18 @@
       margin-bottom: 12px;
     }
     .tab {
-      border: 1px solid #293242;
-      background: #161c27;
+      border: 1px solid #2a364b;
+      background: #161d2b;
       color: #e5e9f0;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .tab.active {
       background: #2563eb;
       border-color: #2563eb;
-      color: #fff;
       font-weight: 700;
     }
     .grid {
@@ -325,1086 +74,406 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
-    @media (min-width: 760px) {
-      .grid { grid-template-columns: repeat(4, 1fr); }
-    }
     .card {
-      background: #161c27;
-      border: 1px solid #263042;
+      background: #161d2b;
+      border: 1px solid #263248;
       border-radius: 13px;
       padding: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 8px;
     }
-    .photo-box {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 9px;
-      overflow: hidden;
-      background: #202938;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #9aa5b4;
-      font-size: 12.5px;
-      margin-bottom: 8px;
-      cursor: zoom-in;
-    }
-    .photo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .title {
+    .card-name {
       font-size: 13.5px;
-      font-weight: 600;
-      line-height: 1.3;
-      margin-bottom: 4px;
-    }
-    .price {
-      font-size: 12.5px;
-      color: #60a5fa;
-      margin-bottom: 4px;
-    }
-    .output-info {
-      font-size: 12px;
-      color: #34d399;
-      margin-bottom: 6px;
+      font-weight: 700;
       line-height: 1.3;
     }
-    .promo-badge {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+    .card-desc {
+      font-size: 11.5px;
       color: #fcd34d;
-      border-radius: 8px;
-      padding: 5px 7px;
-      font-size: 11px;
-      font-weight: 600;
       line-height: 1.3;
-      margin-bottom: 7px;
     }
-    .no-return-note {
-      font-size: 11px;
-      color: #fbbf24;
-      margin-bottom: 6px;
+    .card-price {
+      font-size: 13px;
+      color: #60a5fa;
+      font-weight: 700;
     }
-    .controls {
+    .card-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
     }
-    .btn {
+    .qty-btn {
       border: none;
       border-radius: 8px;
-      padding: 7px 11px;
+      padding: 7px 12px;
+      background: #28354c;
+      color: #fff;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      background: #273246;
-      color: #fff;
     }
-    .btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-    .qty {
-      font-size: 14px;
+    .qty-val {
       font-weight: 700;
       min-width: 20px;
       text-align: center;
-    }
-    .return-btn {
-      margin-top: 6px;
-      width: 100%;
-      border: 1px solid #3c4b66;
-      background: #1f2838;
-      color: #f3f4f6;
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .return-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
     }
     .bottom-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: #121722;
-      border-top: 1px solid #263146;
+      background: #121824;
+      border-top: 1px solid #263248;
       padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      z-index: 20;
     }
-    .summary {
-      font-size: 13px;
-      line-height: 1.35;
-    }
-    .checkout-btn {
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 70;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 420px;
-      background: #161c27;
-      border: 1px solid #2c3950;
-      border-radius: 15px;
-      padding: 16px;
-    }
-    .modal h2 { margin: 0 0 10px; font-size: 18px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
-    .field input {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid #324059;
-      background: #0f141d;
-      color: #fff;
-      font-size: 14px;
-    }
-    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .btn-cancel {
-      flex: 1;
-      background: #273246;
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      padding: 10px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn-send {
-      flex: 2;
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      padding: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
-    .lightbox-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 85;
-    }
-    .lightbox-backdrop.open { display: flex; }
-    .lightbox-card {
-      width: 100%;
-      max-width: 460px;
-      background: #161c27;
-      border: 1px solid #324059;
-      border-radius: 14px;
       padding: 12px;
-      position: relative;
+      z-index: 100;
     }
-    .lightbox-close {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(15, 20, 29, 0.9);
-      color: #fff;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
+    .modal-bg.open {
+      display: flex;
     }
-    .lightbox-img-wrap {
+    .modal-box {
       width: 100%;
-      max-height: 62vh;
-      border-radius: 10px;
+      max-width: 430px;
+      max-height: 88vh;
+      background: #151c29;
+      border: 1px solid #2e3f5c;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
-      background: #0f141d;
+    }
+    .modal-head {
+      padding: 12px 14px;
+      background: #1c2638;
+      border-bottom: 1px solid #2b3a55;
       display: flex;
       align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .lightbox-img-wrap img {
-      max-width: 100%;
-      max-height: 62vh;
-      object-fit: contain;
-      display: block;
+    .modal-head-btns {
+      display: flex;
+      gap: 6px;
     }
-    .lightbox-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-    .lightbox-meta { font-size: 13px; color: #93c5fd; margin-bottom: 6px; }
-    .lightbox-promo { font-size: 12px; color: #fcd34d; font-weight: 600; }
+    .small-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 10px;
+      background: #2b3a55;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chat-box {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-height: 190px;
+    }
+    .bubble {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      white-space: pre-line;
+      max-width: 90%;
+    }
+    .bubble.bot {
+      background: #1f2c42;
+      align-self: flex-start;
+    }
+    .bubble.user {
+      background: #2563eb;
+      color: #fff;
+      align-self: flex-end;
+    }
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 12px 8px;
+    }
+    .chip {
+      border: 1px solid #334666;
+      background: #1b2537;
+      color: #dbeafe;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .input-row {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px 12px;
+      border-top: 1px solid #26334a;
+      background: #151c29;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #334563;
+      background: #0e131c;
+      color: #fff;
+      font-size: 13.5px;
+    }
   </style>
 </head>
 <body>
-  <div class="header-row">
-    <h1>Каталог заказов — Атабеков</h1>
-  </div>
+  <h1>Каталог — Атабеков</h1>
 
   <div class="robiya-bar">
-    <div class="robiya-mini">
-      <img src="robiya.png" alt="Robiya" class="avatar-sm" onerror="this.style.display='none'" />
-      <div class="robiya-meta">
-        <div class="robiya-name"><span class="online-dot"></span> Robiya</div>
-        <div class="robiya-sub">Tajribali sotuvchi: tavsiya, savat va buyurtma</div>
-      </div>
+    <div>
+      <div class="robiya-title">Robiya — Yordamchi</div>
+      <div class="robiya-sub">Tanlash, maslahat va savatga qo‘shish</div>
     </div>
-    <button class="jonli-btn" onclick="openAssistant()">Jonli Yordamchi</button>
+    <button type="button" class="btn-green" id="openRobiyaBtn">Robiya</button>
   </div>
 
-  <input type="search" class="search-input" id="searchInput" placeholder="Поиск по всем товарам каталога..." />
   <div class="tabs" id="tabs"></div>
   <div class="grid" id="grid"></div>
 
   <div class="bottom-bar">
-    <div class="summary">
-      <div>Позиций: <strong id="totalCount">0</strong></div>
-      <div>Итого: <strong id="totalSum">0</strong> сум</div>
+    <div>
+      <div>Позиций: <strong id="cartCount">0</strong></div>
+      <div>Итого: <strong id="cartSum">0</strong> сум</div>
     </div>
-    <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
+    <button type="button" class="btn-green" id="openRobiyaBottomBtn">Tanlab berish</button>
   </div>
 
-  <div class="assistant-backdrop" id="assistantModal" onclick="if(event.target===this) closeAssistant()">
-    <div class="assistant-card">
-      <div class="assistant-top">
-        <div class="assistant-person">
-          <img src="robiya.png" alt="Robiya" class="assistant-avatar" onerror="this.style.display='none'" />
-          <div>
-            <div class="assistant-title">Robiya — Jonli Yordamchi</div>
-            <div class="assistant-state" id="assistantState">Aloqada • O‘zbekcha yordamchi</div>
-          </div>
-        </div>
-        <div class="top-actions">
-          <button class="voice-play-btn" onclick="speakLastBotReply()">🔊 Ovoz</button>
-          <button class="close-assistant-btn" onclick="closeAssistant()">Yopish</button>
+  <div class="modal-bg" id="robiyaModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong>Robiya — Jonli Yordamchi</strong>
+        <div class="modal-head-btns">
+          <button type="button" class="small-btn" id="speakBtn">🔊 Ovoz</button>
+          <button type="button" class="small-btn" id="closeRobiyaBtn">Yopish</button>
         </div>
       </div>
 
-      <div class="chat-feed" id="chatFeed"></div>
+      <div class="chat-box" id="chatBox"></div>
 
-      <div class="suggest-strip">
-        <button class="suggest-chip" onclick="quickAsk('Eng zo‘r top kolbasalar va dasturxon uchun')">🔥 Top kolbasalar</button>
-        <button class="suggest-chip" onclick="quickAsk('Qutidagi sosiskalar — xot-dog va novvoyxona uchun')">📦 Quti sosiskalar</button>
-        <button class="suggest-chip" onclick="quickAsk('Kilolik sosiskalar — sinab ko‘rishga va rulon')">⚖️ Kilolik sosiskalar</button>
-        <button class="suggest-chip" onclick="quickAsk('Dudlangan va doktor kolbasalar')">🍖 Dudlangan va doktor</button>
-        <button class="suggest-chip" onclick="quickAsk('Nonushta uchun eng zo‘ri')">🍳 Nonushta</button>
-        <button class="suggest-chip" onclick="quickAsk('Delikateslar, qazi va til')">👑 Delikates va qazi</button>
-        <button class="suggest-chip" onclick="quickAsk('Pishloq va tushonka')">🧀 Pishloq va tushonka</button>
-      </div>
-
-      <div class="assistant-cart-bar">
-        <div>Savat: <strong id="modalCount">0</strong> • <strong id="modalSum">0</strong> сум</div>
-        <button class="assistant-send-order" onclick="openCheckoutFromAssistant()">Buyurtmani yuborish</button>
+      <div class="chips" id="chipsRow">
+        <button type="button" class="chip" data-ask="Top kolbasalar">🔥 Top kolbasalar</button>
+        <button type="button" class="chip" data-ask="Quti sosiskalar">📦 Quti sosiskalar</button>
+        <button type="button" class="chip" data-ask="Kilolik sosiskalar">⚖️ Kilolik sosiskalar</button>
+        <button type="button" class="chip" data-ask="Nonushta">🍳 Nonushta</button>
+        <button type="button" class="chip" data-ask="Pishloq va tushonka">🧀 Pishloq-tushonka</button>
+        <button type="button" class="chip" data-ask="Delikates va qazi">👑 Qazi va delikates</button>
       </div>
 
-      <div class="assistant-input-row">
-        <input type="text" class="assistant-input" id="assistantInput" placeholder="Masalan: qazi, pishloq, 3 kg sosiska yoki dasturxon..." />
-        <button class="send-msg-btn" id="sendAssistantBtn" onclick="sendAssistantMessage()">Yuborish</button>
+      <div class="input-row">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Masalan: qazi, nonushta, pishloq..." />
+        <button type="button" class="btn-green" id="sendChatBtn">Yuborish</button>
       </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="checkoutModal">
-    <div class="modal">
-      <h2>Оформление заказа</h2>
-      <div class="field">
-        <label for="companyInput">Название фирмы / точки *</label>
-        <input type="text" id="companyInput" placeholder="Например: Маркет №3" />
-      </div>
-      <div class="field">
-        <label for="phoneInput">Номер телефона *</label>
-        <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67" />
-      </div>
-      <div id="orderPreview" style="font-size: 12px; color: #cbd5e1; max-height: 150px; overflow-y: auto; white-space: pre-line; background: #0f141d; padding: 8px; border-radius: 8px;"></div>
-      <div class="modal-actions">
-        <button class="btn-cancel" id="closeCheckoutBtn">Назад</button>
-        <button class="btn-send" id="confirmSendBtn">Отправить заказ</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="lightbox-backdrop" id="lightboxModal">
-    <div class="lightbox-card" onclick="event.stopPropagation()">
-      <button class="lightbox-close" id="closeLightboxBtn" aria-label="Закрыть">×</button>
-      <div class="lightbox-img-wrap" id="lightboxImgWrap"></div>
-      <div class="lightbox-title" id="lightboxTitle"></div>
-      <div class="lightbox-meta" id="lightboxMeta"></div>
-      <div class="lightbox-promo" id="lightboxPromo"></div>
     </div>
   </div>
 
   <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+    const ITEMS = [
+      { id: "skg_4", cat: "Сосиски кг", name: "Сарделька (за кг)", price: 42500, desc: "На пробу 1–3 кг или рулон 5 кг" },
+      { id: "skg_5", cat: "Сосиски кг", name: "Молочные ТК (за кг)", price: 43200, desc: "На пробу 1–3 кг или рулон 5 кг" },
+      { id: "sos_1", cat: "Сосиски кор.", name: "Хот-Дог Кэнадискый (кор. 24 шт.)", price: 271200, desc: "Для хот-догов, пекарни, стройки или школы" },
+      { id: "sos_3", cat: "Сосиски кор.", name: "Чиккен (кор. 24 шт.)", price: 340800, desc: "Для точки или пекарни (не для дом. холодильника)" },
+      { id: "kop_3", cat: "Копчёные", name: "Манзур Б1 0.5 кг", price: 14800, desc: "Хит продаж" },
+      { id: "kop_14", cat: "Копчёные", name: "Афсона", price: 25900, desc: "Хит, богатый вкус" },
+      { id: "kg_20", cat: "Килограммовые", name: "Шедевр Атабеков 1 кг", price: 73200, desc: "Сочный, неповторимый — топ" },
+      { id: "kg_22", cat: "Килограммовые", name: "Атабеков ПК 65", price: 94600, desc: "Самый топ для любого стола" },
+      { id: "dok_7", cat: "Докторские", name: "Особая Докторская", price: 36950, desc: "Для салатов, гостей и семьи" },
+      { id: "dok_13", cat: "Докторские", name: "Элитная Атабеков 0.9 кг", price: 69030, desc: "Топовая для праздника и салатов" },
+      { id: "zav_3", cat: "Для завтрака", name: "Для завтрака М", price: 19650, desc: "Самый популярный — не ошибёшься" },
+      { id: "zav_2", cat: "Для завтрака", name: "Для завтрака Афсона", price: 15600, desc: "Средний класс — лучше Графа" },
+      { id: "syr_4", cat: "Сыры и тушёнка", name: "Тушёнка Атабеков", price: 51500, desc: "В Средней Азии №1" },
+      { id: "syr_9", cat: "Сыры и тушёнка", name: "Сыр Моцарелла", price: 27840, desc: "Новинка — для салата и бутерброда" },
+      { id: "del_11", cat: "Деликатесы", name: "Кази Атабеков", price: 387600, desc: "Респект — ещё ни разу не подводил" },
+      { id: "del_1", cat: "Деликатесы", name: "Ден Ночь", price: 26100, desc: "Говядина + нежное куриное мясо" }
+    ];
+
+    const cats = [...new Set(ITEMS.map((i) => i.cat))];
+    let currentCat = cats[0];
+    const qtyMap = {};
+    let lastReply = "";
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("ru-RU").replace(/,/g, " ");
     }
 
-    const ROBIYA_API_URL = "https://script.google.com/macros/s/AKfycbzR55Tza3IEdmTJ4qhebCg5svIFSrrpRObSDrpiETqYzGm20TCDnvUtvaHhCVT1bW_D/exec";
-    const BOT_TOKEN = "7947644394:AAFLJeL7bAjiWk160cXwr6t-uz7TEgSQC9s";
-    const ADMIN_CHAT_ID = "7055963131";
-
-    const CATALOG = {
-      "Сосиски кг": [
-        { id: "skg_2", name: "Куринные (за кг)", price: 37600, photo: "kuriniy.jpg", promo: "⚖️ На пробу 1–3 кг или рулон 5 кг — нежные куриные", returnable: true },
-        { id: "skg_3", name: "Тигр (за кг)", price: 39300, photo: "tig.jpg", promo: "⚖️ Можно взять 1–3 кг на пробу или рулон 5 кг", returnable: true },
-        { id: "skg_4", name: "Сарделька (за кг)", price: 42500, photo: "sard.jpg", promo: "⚖️ Сочные сардельки — на пробу или рулон 5 кг", returnable: true },
-        { id: "skg_5", name: "Молочные ТК (за кг)", price: 43200, photo: "mtk.jpg", promo: "⚖️ Мягкие молочные — берите 1–3 кг или рулон 5 кг", returnable: true },
-        { id: "skg_6", name: "Полосатый (за кг)", price: 44900, photo: "pol.jpg", promo: "⚖️ Отлично идут на пробу 1–3 кг или рулоном 5 кг", returnable: true },
-        { id: "skg_7", name: "Охотничьи ГАЗ Афсона (за кг, выход 0.7)", price: 38920, photo: "gazoxot.jpg", promo: "⚖️ С копчёной ноткой — на пробу или рулон 5 кг", returnable: true },
-        { id: "skg_8", name: "Охотничьи Афсона в/у (за кг выход 200 г)", price: 11120, photo: "oxafs.jpg", returnable: true },
-        { id: "skg_9", name: "Молочные Атабеков (за кг)", price: 71700, photo: "molat.jpg", promo: "⚖️ Фирменные молочные — 1–3 кг на пробу или рулон 5 кг", returnable: true }
-      ],
-      "Сосиски": [
-        { id: "sos_1", name: "Хот-Дог Кэнадискый", price: 11300, boxQty: 24, boxPrice: 271200, photo: "can.jpg", promo: "📦 Коробка (24 шт.): для хот-догов, пекарни, стройки или школы", returnable: true },
-        { id: "sos_2", name: "Охотничьи ТК (выход 150 г)", price: 11340, photo: "tkox.jpg", returnable: true },
-        { id: "sos_3", name: "Чиккен", price: 14200, boxQty: 24, boxPrice: 340800, photo: "cik.jpg", promo: "📦 Коробка (24 шт.): отлично для точки, пекарни или объекта", returnable: true },
-        { id: "sos_4", name: "Атабеков Canada", price: 25100, boxQty: 24, boxPrice: 602400, photo: "can.jpg", promo: "📦 Коробка (24 шт.): для хот-догов и общепита (не для дом. холодильника)", returnable: true },
-        { id: "sos_5", name: "Hot Dog America", price: 25900, boxQty: 12, boxPrice: 310800, photo: "ame.jpg", promo: "📦 Коробка (12 шт.): топ для хот-догов и закусочных", returnable: true },
-        { id: "sos_6", name: "Сыром Атабеков", price: 27800, boxQty: 24, boxPrice: 667200, photo: "cansir.jpg", promo: "📦 Коробка (24 шт.) с сыром: для пекарни, хот-дога и стройки", returnable: true },
-        { id: "sos_7", name: "Бир Зумда", price: 29400, boxQty: 12, boxPrice: 352800, photo: "bir.jpg", promo: "📦 Коробка (12 шт.): насыщенный вкус для точки или школы", returnable: true },
-        { id: "sos_8", name: "С Сыром", price: 18720, boxQty: 24, boxPrice: 449280, photo: "cansir.jpg", promo: "📦 Коробка (24 шт.) с сыром: для хот-догов и горячих булочек", returnable: true },
-        { id: "sos_9", name: "Для завтрака (за кг, выход 450 г)", price: 14625, photo: "dlya.jpg", returnable: true },
-        { id: "sos_10", name: "Пиканто", price: 35300, boxQty: 12, boxPrice: 423600, photo: "pikant.jpg", promo: "📦 Коробка (12 шт.): с остринкой для хот-догов и перекусов", returnable: true },
-        { id: "sos_11", name: "Молочные Атабеков 0.5 кг", price: 35850, photo: "molat.jpg", returnable: true },
-        { id: "sos_12", name: "Сарделька Рикко (выход 0.6)", price: 45720, photo: "sardat.jpg", returnable: true },
-        { id: "sos_13", name: "Сарделька 1.1 кг", price: 46750, photo: "sard.jpg", returnable: true },
-        { id: "sos_14", name: "Венские Пирамида (за кг, выход 0.7)", price: 32970, photo: "pira.jpg", returnable: true },
-        { id: "sos_15", name: "Молочные Атабеков (выход 0.7)", price: 50190, photo: "molat.jpg", returnable: true },
-        { id: "sos_16", name: "Егерские Атабеков", price: 53340, photo: "ege.jpg", returnable: true },
-        { id: "sos_17", name: "Егерские Газ (выход 0.7)", price: 53340, photo: "egersk.jpg", returnable: true },
-        { id: "sos_18", name: "Рикко", price: 55020, photo: "rikc.jpg", returnable: true },
-        { id: "sos_19", name: "ТК с сыром (за кг 76600, выход 450 г)", price: 34470, photo: "sirom.jpg", returnable: true }
-      ],
-      "Копчёные": [
-        { id: "kop_1", name: "Лаззат Б1", price: 11800, photo: "lazza.jpg", promo: "В вакууме — бюджетный, но очень вкусный", returnable: true },
-        { id: "kop_2", name: "Краковская Афсона", price: 14190, photo: "krak.jpg", promo: "Без вакуума — ароматная и вкусная", returnable: true },
-        { id: "kop_3", name: "Манзур Б1 0.5 кг", price: 14800, photo: "man.jpg", promo: "🔥 Хит продаж — берут активно", returnable: false },
-        { id: "kop_4", name: "Манзур Б1 0.6 кг", price: 19200, photo: "man.jpg", promo: "🔥 Хит продаж — проверенный спрос", returnable: false },
-        { id: "kop_15", name: "Баварский", price: 17200, photo: "bav.jpg", promo: "Смело соперничает по вкусу и качеству", returnable: true },
-        { id: "kop_5", name: "Австрийский", price: 22200, photo: "avstr.jpg", promo: "Сочная копчёнка в вакууме", returnable: true },
-        { id: "kop_6", name: "Невская Афсона", price: 23900, photo: "new.jpg", promo: "Похожа на Шахскую — достойный вариант", returnable: true },
-        { id: "kop_7", name: "Милано", price: 27300, photo: "mila.jpg", promo: "В вакууме — особенный вкус", returnable: true },
-        { id: "kop_8", name: "Турист", price: 28150, photo: "turs.jpg", returnable: true },
-        { id: "kop_9", name: "Крак Банан (за кг 39400, выход 180 г, шт.)", price: 7092, photo: "bana.jpg", returnable: true },
-        { id: "kop_10", name: "Атабеков Favorit", price: 38800, photo: "favo.jpg", returnable: true },
-        { id: "kop_11", name: "Атабеков А.А", price: 54000, photo: "aslp.jpg", returnable: true },
-        { id: "kop_12", name: "Крак ТК Говяжий (за кг 67300, выход 200 г, шт.)", price: 13460, photo: "tkkrak.jpg", promo: "Популярный вариант от Атабеков", returnable: true },
-        { id: "kop_13", name: "Атабеков Аристократ", price: 88850, photo: "aris.jpg", promo: "👑 Не требует рекламы — уровень сам за себя", returnable: true },
-        { id: "kop_14", name: "Афсона", price: 25900, photo: "koko.jpg", promo: "🔥 Хит — гордо богатый вкус", returnable: true }
-      ],
-      "Килограммовые": [
-        { id: "kg_1", name: "Городская Афсона (за кг, выход 0.8)", price: 29200, photo: "gor.jpg", promo: "Хорошо на бутерброды, салаты и быстрый перекус", returnable: true },
-        { id: "kg_2", name: "Милано 55", price: 37840, photo: "mil.jpg", promo: "Отлично к салатам и бутербродам", returnable: true },
-        { id: "kg_3", name: "Сервелат ТК (выход 0.8)", price: 39840, photo: "Сервелат ТК.png", promo: "Вкусно и быстро для закусок и салатов", returnable: true },
-        { id: "kg_4", name: "Сервалат Афсона (выход 0.8)", price: 38000, photo: "afsset.jpg", returnable: true },
-        { id: "kg_5", name: "Пукон", price: 47700, photo: "puk.jpg", returnable: true },
-        { id: "kg_6", name: "Афсона 65", price: 48600, photo: "afsona.jpg", returnable: true },
-        { id: "kg_7", name: "Московская Атабеков (за кг, выход 0.6)", price: 30168, photo: "mos.jpg", promo: "⭐ Топ-линейка — на праздничный стол и каждый день", returnable: true },
-        { id: "kg_8", name: "Salame ТК", price: 53800, photo: "saltk.jpg", returnable: true },
-        { id: "kg_9", name: "Севимли (за кг 67700, выход 0.8)", price: 54160, photo: "sev.jpg", promo: "⭐ Топ-линейка — для детей, взрослых и гостей", returnable: true },
-        { id: "kg_10", name: "Салями Афсона (за кг 54400, выход 1.3)", price: 70720, photo: "salafso.jpg", returnable: true },
-        { id: "kg_11", name: "Батон Афсона", price: 55900, photo: "baton.jpg", returnable: true },
-        { id: "kg_12", name: "Ташкент Сервелат ТК", price: 59600, photo: "afsset.jpg", returnable: true },
-        { id: "kg_13", name: "Зернистый Атабеков (за кг 61860, выход 0.6)", price: 37116, photo: "zern.jpg", promo: "⭐ Топ-линейка — яркий вкус на каждый стол", returnable: true },
-        { id: "kg_14", name: "Астория Атабеков (выход 0.8)", price: 61920, photo: "astor.jpg", promo: "⭐ Топ-линейка — смело рекомендую для праздника и семьи", returnable: true },
-        { id: "kg_15", name: "Шедевр М (за кг 42500, выход 1.5 кг)", price: 63750, photo: "shed.jpg", promo: "🔥 Популярный несмотря на цену — топ для стола и угощений", returnable: true },
-        { id: "kg_16", name: "Салями Атабеков (выход 0.8)", price: 67040, photo: "salata.jpg", promo: "⭐ Топ-линейка — насыщенный вкус для гостей и семьи", returnable: true },
-        { id: "kg_17", name: "Говяжая ТК 65", price: 67700, photo: "gov.jpg", promo: "⭐ Говяжий топ — подойдёт и для праздника, и на каждый день", returnable: true },
-        { id: "kg_18", name: "Столичная (за кг 38200, выход 1.8)", price: 68760, photo: "stolic.jpg", promo: "💛 Вкус детства, ностальгия — топ для детей и взрослых", returnable: true },
-        { id: "kg_20", name: "Шедевр Атабеков 1 кг", price: 73200, photo: "atashed.jpg", promo: "🏆 Сочный, неповторимый — самый топ для особого случая", returnable: true },
-        { id: "kg_21", name: "Асл Сервелат Атабеков", price: 90240, photo: "baton.jpg", promo: "⭐ Топ-линейка — для праздничного стола и угощений", returnable: true },
-        { id: "kg_22", name: "Атабеков ПК 65", price: 94600, photo: "pkata.jpg", promo: "🏆 Самый топ — найдёт подход к любому гостю", returnable: true },
-        { id: "kg_23", name: "Сайёхат Атабеков (за кг 87700, выход 1.3)", price: 114010, photo: "sayoh.jpg", promo: "🏆 Самый топ — на праздничный стол и угостить гостей", returnable: true },
-        { id: "kg_24", name: "Пукон Атабеков (за кг 97200, выход 1.2)", price: 116640, photo: "pukata.jpg", promo: "⭐ Топ-линейка — богатый вкус для особых случаев", returnable: true },
-        { id: "kg_25", name: "Шедевр Атабеков 2.5 кг", price: 183000, photo: "shedata.jpg", promo: "🏆 Сочный, неповторимый — большой батон для семьи и гостей", returnable: true },
-        { id: "kg_26", name: "Атабеков 60 (за кг 85300, выход 1.2)", price: 85300, photo: "atabek60.jpg", outputKg: 1.2, promo: "⭐ Самый топ — на праздничный стол и каждый день", returnable: true },
-        { id: "kg_27", name: "Охотничий Атабеков 0.7 (за кг 94100, выход 0.7)", price: 94100, photo: "ataoxota.jpg", outputKg: 0.7, promo: "⭐ Топ-линейка — пикантный вкус для гостей и семьи", returnable: true }
-      ],
-      "Докторские": [
-        { id: "dok_1", name: "Докторская Повар Афсона (за кг 35000, выход 0.5)", price: 17500, photo: "povar.jpg", promo: "Повар Афсона — удобно для салатов и закусок", returnable: true },
-        { id: "dok_2", name: "Для салатов Б1 (за шт. 22200, выход 0.7)", price: 22200, photo: "salat.jpg", promo: "Идеально для салатов, гостей и всей семьи", returnable: true },
-        { id: "dok_3", name: "Докторский Б1 (за кг 24100, выход 0.9)", price: 21690, photo: "dokb.jpg", returnable: true },
-        { id: "dok_15", name: "Докторская Граф (за кг 30400, выход 0.9)", price: 27360, photo: "dgraf.jpg", promo: "Говяжий — желательно для салатов", returnable: true },
-        { id: "dok_5", name: "Докторская Повар Афсона (за кг 35000, выход 0.9)", price: 31500, photo: "povar.jpg", promo: "Повар Афсона — для семьи и салатов", returnable: true },
-        { id: "dok_6", name: "Докторская Роял (выход 0.9)", price: 35460, photo: "royal.jpg", returnable: true },
-        { id: "dok_7", name: "Особая Докторская (за кг 73900, выход 0.5)", price: 36950, photo: "osob.jpg", promo: "🔥 Соперник Андалуса — для салатов, гостей и всей семьи", returnable: true },
-        { id: "dok_8", name: "Элитная Атабеков (за кг 76700, выход 0.5)", price: 38350, photo: "elit.jpg", promo: "👑 Топовая — особенная для праздничного стола и салатов", returnable: true },
-        { id: "dok_9", name: "Докторская Домик (за кг 41000, выход 0.9)", price: 36900, photo: "dom.jpg", promo: "Вкусный, лёгкий и нежный вариант", returnable: true },
-        { id: "dok_10", name: "Атабеков Экстра 0.5 кг", price: 41000, photo: "ekst.jpg", promo: "👑 Топовая — для праздничного стола и салатов", returnable: true },
-        { id: "dok_11", name: "Докторская по традиции (за кг 42200, выход 0.9)", price: 37980, photo: "tradi.jpg", promo: "Вкусный, лёгкий и нежный вариант", returnable: true },
-        { id: "dok_12", name: "Атабеков Особая (за кг 73900, выход 0.9)", price: 66510, photo: "osob.jpg", promo: "🔥 Соперник Андалуса — для салатов, гостей и всей семьи", returnable: true },
-        { id: "dok_13", name: "Элитная Атабеков 0.9 кг", price: 69030, photo: "elit.jpg", promo: "👑 Топовая — идеальна для праздничного стола и салатов", returnable: true },
-        { id: "dok_14", name: "Атабеков Экстра 0.9 кг", price: 73800, photo: "ekst.jpg", promo: "👑 Топовая — особенная для праздничного стола и салатов", returnable: true }
-      ],
-      "Для завтрака": [
-        { id: "zav_1", name: "Для Завтрака Граф (за кг 27200, выход 0.5)", price: 13600, photo: "zavgraf.jpg", promo: "Бюджетный вариант на завтрак", returnable: true },
-        { id: "zav_2", name: "Для завтрака Афсона (за кг 31200, выход 0.5)", price: 15600, photo: "zavafs.jpg", promo: "Средний класс — лучше Графа", returnable: true },
-        { id: "zav_3", name: "Для завтрака М (за кг 39300, выход 0.5)", price: 19650, photo: "zavm.jpg", promo: "🔥 Самый популярный на завтрак — не ошибёшься", returnable: true },
-        { id: "zav_4", name: "Для Завтрака Граф (за кг 27200, выход 0.9)", price: 24480, photo: "zavgraf.jpg", promo: "Бюджетный вариант на завтрак (0.9 кг)", returnable: true },
-        { id: "zav_5", name: "Для завтрака Афсона (за кг 31200, выход 0.9)", price: 28080, photo: "zavafs.jpg", promo: "Средний класс — лучше Графа (0.9 кг)", returnable: true },
-        { id: "zav_6", name: "Для завтрака М (за кг 39300, выход 0.9)", price: 35370, photo: "zavm.jpg", promo: "🔥 Самый популярный на завтрак — не ошибёшься", returnable: true }
-      ],
-      "Сыры и тушёнка": [
-        { id: "syr_9", name: "Сыр Моцарелла (за кг 69600, выход 0.4)", price: 27840, photo: "masarel.jpg", unitWeightKg: 0.4, pricingMode: "fixed", promo: "🧀 Новинка — лучше для салата и бутерброда", returnable: true },
-        { id: "syr_1", name: "Сыр Холланд (за кг 46300, выход 0.2)", price: 9260, photo: "xollan.jpg", promo: "Отлично для салата и бутерброда", returnable: true },
-        { id: "syr_2", name: "Сыр Караван Вак", price: 24900, photo: "karav.jpg", promo: "С лёгким копчёным оттенком в вакууме", returnable: true },
-        { id: "syr_3", name: "Сыр Караван", price: 48600, photo: "karav.jpg", promo: "Копчёный — с лёгким оттенком", returnable: true },
-        { id: "syr_4", name: "Тушёнка Атабеков", price: 51500, photo: "tushon.jpg", promo: "🥇 В Средней Азии №1", returnable: true },
-        { id: "syr_5", name: "Сыр Фирменный", price: 55600, photo: "firmen.jpg", promo: "Отлично для салата и бутерброда", returnable: true },
-        { id: "syr_6", name: "Сыр Сливичный", price: 57000, photo: "slivoch.jpg", promo: "Нежный — всегда к себе тянет", returnable: true }
-      ],
-      "Деликатесы": [
-        { id: "dok_4", name: "Ветчина Атабеков (за кг 92400, выход 0.8)", price: 73920, photo: "vet.png", unitWeightKg: 0.8, pricingMode: "fixed", promo: "Приготовлена по старой традиции", returnable: true },
-        { id: "del_1", name: "Ден Ночь (за кг 52200, выход 0.5)", price: 26100, photo: "den.jpg", promo: "Говядина + нежное куриное мясо — ммм, сочетание!", returnable: true },
-        { id: "del_2", name: "Рулет Мясной (за кг 66100, выход 0.5)", price: 33050, photo: "mrul.jpg", promo: "Богатый вкус по традиционному методу", returnable: true },
-        { id: "del_3", name: "Индейка Слиток Афсона (за кг 52200, выход 0.3)", price: 15660, photo: "afindey.jpg", promo: "🔥 Хит продаж", returnable: true },
-        { id: "del_4", name: "Курица с Зирой (за кг 62300, выход 0.6)", price: 37380, photo: "zirali.jpg", promo: "✨ Новинка — сочная курица с зирой", returnable: true },
-        { id: "del_5", name: "Филе Индейки (за кг 70700, выход 0.8)", price: 56560, photo: "fileind.jpg", promo: "Для настоящих гурманов", returnable: true },
-        { id: "del_6", name: "Индейка Слиток Атабеков (за кг 82700, выход 0.5)", price: 82700, photo: "sata.jpg", outputKg: 0.5, promo: "👑 Изысканный деликатес", returnable: true },
-        { id: "del_7", name: "Тил в/к", price: 160800, photo: "till.jpg", promo: "Гурманы поймут; не пробовал — не рискуй", returnable: true },
-        { id: "del_8", name: "Тил Слитка (за кг 188800, выход 0.7)", price: 132160, photo: "tilslit.jpg", promo: "⭐ Единственный — по-особенному", returnable: true },
-        { id: "del_9", name: "Кази Афсона", price: 233700, photo: "qaziafs.jpg", promo: "Так себе перспектива, можно попробовать", returnable: true },
-        { id: "del_10", name: "Той Тараш", price: 387600, photo: "toytar.jpg", promo: "🎉 Для торжеств и большого дастархана", returnable: true },
-        { id: "del_11", name: "Кази Атабеков", price: 387600, photo: "qaziat.jpg", promo: "🏆 Респект — ещё ни разу не подводил", returnable: true },
-        { id: "del_13", name: "Золотой рулет (за кг, выход 0.8)", price: 70700, photo: "zolrul.jpg", promo: "Богатая история и вкусный оттенок курицы", returnable: true }
-      ]
-    };
-
-    const categories = Object.keys(CATALOG);
-    let activeCategory = categories[0];
-    let searchQuery = "";
-    const cart = {};
-    let lastBotReply = "";
-
-    const ALL_ITEMS = Object.entries(CATALOG).flatMap(([category, list]) =>
-      list.map((item) => ({ ...item, category }))
-    );
-
-    function getUnitPrice(item) {
-      if (typeof item.boxQty === "number" && item.boxQty > 0) {
-        return typeof item.boxPrice === "number" && item.boxPrice > 0
-          ? item.boxPrice
-          : item.price * item.boxQty;
-      }
-      if (typeof item.outputKg === "number" && item.outputKg > 0) {
-        return Math.round(item.price * item.outputKg);
-      }
-      return item.price;
-    }
-
-    function getUnitLabel(item) {
-      return typeof item.boxQty === "number" && item.boxQty > 0 ? "кор." : "шт.";
-    }
-
-    function isReturnAllowed(item) {
-      if (item.returnable === false) return false;
-      const lowerName = item.name.toLowerCase();
-      if (lowerName.includes("манзур") || lowerName.includes("нарез")) return false;
-      return true;
-    }
-
-    function formatSum(num) {
-      return Number(num || 0).toLocaleString("ru-RU").replace(/,/g, " ");
-    }
-
-    function ensureCartEntry(item) {
-      if (!cart[item.id]) {
-        cart[item.id] = { item, qty: 0, returnedQty: 0 };
-      }
-      return cart[item.id];
-    }
-
-    function getNetTotals() {
-      let totalCount = 0;
-      let netSum = 0;
-      Object.values(cart).forEach(({ item, qty, returnedQty }) => {
-        totalCount += qty;
-        const unitPrice = getUnitPrice(item);
-        const effectiveReturn = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
-        netSum += qty * unitPrice - effectiveReturn * unitPrice;
-      });
-      return { totalCount, netSum };
-    }
-
-    function changeQty(item, delta) {
-      const entry = ensureCartEntry(item);
-      const nextQty = entry.qty + delta;
-      if (nextQty < 0) return;
-      entry.qty = nextQty;
-      if (entry.returnedQty > entry.qty) {
-        entry.returnedQty = entry.qty;
-      }
+    function addQty(id, delta) {
+      const next = (qtyMap[id] || 0) + delta;
+      qtyMap[id] = next > 0 ? next : 0;
       renderGrid();
-      updateSummary();
+      renderTotals();
     }
 
-    function returnOneItem(item) {
-      if (!isReturnAllowed(item)) {
-        alert("На Манзур и нарезанные позиции возврат недоступен.");
-        return;
+    function renderTotals() {
+      let count = 0;
+      let sum = 0;
+      for (const item of ITEMS) {
+        const q = qtyMap[item.id] || 0;
+        count += q;
+        sum += q * item.price;
       }
-      const entry = ensureCartEntry(item);
-      if (entry.returnedQty >= entry.qty) {
-        alert("Количество возврата не может превышать выбранное количество.");
-        return;
-      }
-      entry.returnedQty += 1;
-      renderGrid();
-      updateSummary();
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartSum").textContent = fmt(sum);
     }
 
-    function updateSummary() {
-      const { totalCount, netSum } = getNetTotals();
-      document.getElementById("totalCount").textContent = totalCount;
-      document.getElementById("totalSum").textContent = formatSum(netSum);
-      const mc = document.getElementById("modalCount");
-      const ms = document.getElementById("modalSum");
-      if (mc) mc.textContent = totalCount;
-      if (ms) ms.textContent = formatSum(netSum);
-    }
-
-    function speakUzbek(text) {
-      if (!("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const cleaned = String(text || "")
-          .replace(/[^\p{L}\p{N}\s.,!?-]/gu, " ")
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 300);
-        if (!cleaned) return;
-        const utter = new SpeechSynthesisUtterance(cleaned);
-        utter.lang = "uz-UZ";
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const uzVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("uz"));
-        if (uzVoice) utter.voice = uzVoice;
-        utter.rate = 1.0;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
-
-    function speakLastBotReply() {
-      if (lastBotReply) {
-        speakUzbek(lastBotReply);
+    function renderTabs() {
+      const wrap = document.getElementById("tabs");
+      wrap.innerHTML = "";
+      for (const c of cats) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab" + (c === currentCat ? " active" : "");
+        b.textContent = c;
+        b.addEventListener("click", () => {
+          currentCat = c;
+          renderTabs();
+          renderGrid();
+        });
+        wrap.appendChild(b);
       }
     }
 
-    const assistantModal = document.getElementById("assistantModal");
-    const chatFeed = document.getElementById("chatFeed");
-    const assistantInput = document.getElementById("assistantInput");
-    const assistantState = document.getElementById("assistantState");
-    const sendAssistantBtn = document.getElementById("sendAssistantBtn");
-    let greetedOnce = false;
-
-    function appendMessage(role, text) {
-      const div = document.createElement("div");
-      div.className = "msg " + role;
-      const textNode = document.createElement("div");
-      textNode.textContent = text;
-      div.appendChild(textNode);
-
-      if (role === "bot") {
-        lastBotReply = text;
-        const btn = document.createElement("button");
-        btn.className = "msg-speak-link";
-        btn.type = "button";
-        btn.textContent = "🔊 Eshitish";
-        btn.onclick = () => speakUzbek(text);
-        div.appendChild(btn);
-      }
-
-      chatFeed.appendChild(div);
-      chatFeed.scrollTop = chatFeed.scrollHeight;
-    }
-
-    function openAssistant() {
-      assistantModal.classList.add("open");
-      updateSummary();
-      if (!greetedOnce) {
-        greetedOnce = true;
-        const hello = "Assalomu alaykum! Men Robiya — «Atabekov» bo‘yicha tajribali yordamchingizman.\n\n• Kilolik sosiskalarni 1–3 kg sinab ko‘rishga yoki 5 kg rulonda olish mumkin.\n• Qutidagi sosiskalar — xot-dog, novvoyxona, qurilish yoki maktab uchun (uy muzlatkichiga sig‘maydi).\n• Eng zo‘r kolbasalar, nonushta, pishloq, tushonka va qazilarni tanlab beraman. Nima olamiz?";
-        appendMessage("bot", hello);
+    function renderGrid() {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      const list = ITEMS.filter((i) => i.cat === currentCat);
+      for (const item of list) {
+        const q = qtyMap[item.id] || 0;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-name">${item.name}</div>
+            <div class="card-desc">${item.desc}</div>
+          </div>
+          <div>
+            <div class="card-price">${fmt(item.price)} сум</div>
+            <div class="card-actions">
+              <button type="button" class="qty-btn" data-act="minus" data-id="${item.id}">−</button>
+              <span class="qty-val">${q}</span>
+              <button type="button" class="qty-btn" data-act="plus" data-id="${item.id}">+</button>
+            </div>
+          </div>
+        `;
+        card.querySelector('[data-act="minus"]').addEventListener("click", () => addQty(item.id, -1));
+        card.querySelector('[data-act="plus"]').addEventListener("click", () => addQty(item.id, 1));
+        grid.appendChild(card);
       }
     }
 
-    function closeAssistant() {
-      assistantModal.classList.remove("open");
+    const modal = document.getElementById("robiyaModal");
+    const chatBox = document.getElementById("chatBox");
+    const chatInput = document.getElementById("chatInput");
+
+    function pushBubble(role, text) {
+      const el = document.createElement("div");
+      el.className = "bubble " + role;
+      el.textContent = text;
+      chatBox.appendChild(el);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      if (role === "bot") lastReply = text;
+    }
+
+    function openModal() {
+      modal.classList.add("open");
+      if (!chatBox.children.length) {
+        pushBubble("bot", "Assalomu alaykum! Men Robiya. Qaysi bo‘limdan mahsulot tanlab beray?");
+      }
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
       if ("speechSynthesis" in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
     }
 
-    function openCheckoutFromAssistant() {
-      closeAssistant();
-      document.getElementById("openCheckoutBtn").click();
-    }
+    function replyToQuery(q) {
+      const s = q.toLowerCase();
+      let picked = [];
+      let text = "";
 
-    function quickAsk(text) {
-      assistantInput.value = text;
-      sendAssistantMessage();
-    }
-
-    function smartFullCatalogMatch(query) {
-      const q = query.toLowerCase();
-      const addById = (id, qty = 1) => {
-        const found = ALL_ITEMS.find((it) => it.id === id);
-        if (!found) return null;
-        const entry = ensureCartEntry(found);
-        entry.qty += qty;
-        return found;
-      };
-
-      if (q.includes("summa") || q.includes("qancha") || q.includes("итого")) {
-        const { totalCount, netSum } = getNetTotals();
-        return {
-          reply: totalCount > 0
-            ? `Hozir savatda ${totalCount} ta pozitsiya, jami ${formatSum(netSum)} so‘m bo‘ldi. Buyurtmani yuboramizmi?`
-            : "Savat hali bo‘sh. Qaysi bo‘limdan tanlab beray: sosiska, kolbasa, nonushta, pishloq-tushonka yoki delikates?"
-        };
-      }
-
-      if (q.includes("salom") || q.includes("assalom") || q.includes("привет") || q.includes("qalay") || q.includes("ishlar")) {
-        return {
-          reply: "Assalomu alaykum! Ishlaringiz yaxshimi? Sizga qaysi yo‘nalishda yordam beray: qutidagi sosiskalarmi, kilolik sosiskalarmi, dudlangan/doktor kolbasalarmi, nonushtami, pishloq-tushonkagami yoki qazi-delikateslarmi?"
-        };
-      }
-
-      const cleanTokens = q
-        .replace(/[^\p{L}\p{N}\s]+/gu, " ")
-        .split(/\s+/)
-        .filter((w) => w.length >= 3 && !["uchun", "qo‘sh", "qosh", "bering", "tavsiya", "quti", "korobka", "sosiska", "kolbasa", "pishloq", "delikates", "nonushta", "dasturxon", "rulon", "sinab", "assalomu", "alaykum", "salom"].includes(w));
-
-      const added = [];
-      for (const tok of cleanTokens) {
-        const matches = ALL_ITEMS.filter((it) => it.name.toLowerCase().includes(tok));
-        if (matches.length) {
-          matches.slice(0, 2).forEach((m) => {
-            addById(m.id, 1);
-            added.push(m);
-          });
-          const listText = added.map((it) => `• ${it.name} — ${formatSum(getUnitPrice(it))} сум`).join("\n");
-          return {
-            reply: `Topdim va savatga qo‘shdim:\n${listText}\n\nYana nimadir qo‘shamizmi?`
-          };
-        }
-      }
-
-      if (q.includes("quti") || q.includes("короб") || q.includes("xot-dog") || q.includes("хот") || q.includes("novvoy") || q.includes("maktab") || q.includes("qurilish")) {
-        addById("sos_1", 1);
-        addById("sos_3", 1);
-        addById("sos_5", 1);
-        return {
-          reply: "Qutidagi sosiskalar xot-dog, novvoyxona, qurilish yoki maktabga juda zo‘r ketadi (uy muzlatkichiga sig‘maydi):\n• Хот-Дог Кэнадискый (кор. 24 шт.)\n• Чиккен (кор. 24 шт.)\n• Hot Dog America (кор. 12 шт.)\n\nSavatga qo‘shdim!"
-        };
-      }
-
-      if (q.includes("kilolik") || q.includes("rulon") || q.includes("sinab") || q.includes("кг")) {
-        addById("skg_4", 2);
-        addById("skg_5", 2);
-        addById("skg_9", 1);
-        return {
-          reply: "Kilolik sosiskalarni sinab ko‘rishga 1–3 kg olish qulay, tanish bo‘lsa 5 kg rulon ham zo‘r:\n• Сарделька (за кг) — 2 шт.\n• Молочные ТК (за кг) — 2 шт.\n• Молочные Атабеков (за кг) — 1 шт.\n\nSavatga qo‘shdim!"
-        };
-      }
-
-      if (q.includes("dud") || q.includes("kop") || q.includes("doktor") || q.includes("kolbasa")) {
-        addById("kop_14", 1);
-        addById("kop_3", 1);
-        addById("dok_7", 1);
-        addById("dok_13", 1);
-        return {
-          reply: "Dudlangan va doktor kolbasalardan eng yaxshilarini savatga soldim:\n• Афсона (boy ta’m)\n• Манзур Б1 0.5 кг (xit)\n• Особая Докторская (salat va oila uchun)\n• Элитная Атабеков 0.9 кг (bayram va salatga ideal)"
-        };
-      }
-
-      if (q.includes("nonushta") || q.includes("завтрак")) {
-        addById("zav_3", 1);
-        addById("zav_2", 1);
-        return {
-          reply: "Nonushta uchun eng ishonchlisi — «Для Завтрака М» (adashmaysiz), o‘rta variant esa «Для завтрака Афсона» (Grafdan yaxshiroq). Savatga qo‘shdim!"
-        };
-      }
-
-      if (q.includes("delikates") || q.includes("qazi") || q.includes("til") || q.includes("гурма")) {
-        addById("del_11", 1);
-        addById("del_1", 1);
-        addById("del_4", 1);
-        return {
-          reply: "Delikateslardan savatga qo‘shdim:\n• Кази Атабеков (ishonchli, pand bermagan)\n• Ден Ночь (mol va mayin tovuq uyg‘unligi)\n• Курица с Зирой (yangi, shirali)\n\nEslatma: «Til» — faqat haqiqiy gurmanlar uchun, «Qazi Afsuna» esa shunchaki sinab ko‘rishga."
-        };
-      }
-
-      if (q.includes("pishloq") || q.includes("tushonka") || q.includes("syr") || q.includes("тушон")) {
-        addById("syr_4", 1);
-        addById("syr_9", 1);
-        addById("syr_6", 1);
-        return {
-          reply: "Pishloq va tushonkadan savatga qo‘shdim:\n• Тушёнка Атабеков (O‘rta Osiyoda №1)\n• Сыр Моцарелла (yangilik, salat va buterbrodga zo‘r)\n• Сыр Сливичный (mayin, o‘ziga tortadi)"
-        };
-      }
-
-      addById("kg_22", 1);
-      addById("kg_20", 1);
-      addById("kg_18", 1);
-      addById("syr_4", 1);
-      return {
-        reply: "Eng top va har qanday dasturxonga mos tanlovni savatga qo‘shdim:\n• Атабеков ПК 65\n• Шедевр Атабеков 1 кг (shirali, betakror)\n• Столичная (bolalik ta’mi, nostalgik)\n• Тушёнка Атабеков\n\nYana qaysi bo‘limdan qo‘shamiz?"
-      };
-    }
-
-    async function sendAssistantMessage() {
-      const msg = assistantInput.value.trim();
-      if (!msg) return;
-      assistantInput.value = "";
-      appendMessage("user", msg);
-      sendAssistantBtn.disabled = true;
-      assistantState.textContent = "Robiya javob tayyorlamoqda...";
-
-      let handledByServer = false;
-      try {
-        const res = await fetch(ROBIYA_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ message: msg })
-        });
-        const data = await res.json();
-        if (data && data.ok !== false && data.replyText) {
-          handledByServer = true;
-          if (Array.isArray(data.cart) && data.cart.length) {
-            data.cart.forEach((rec) => {
-              const found = ALL_ITEMS.find((it) => it.id === rec.id);
-              if (found) {
-                const qty = Math.max(1, parseInt(rec.qty, 10) || 1);
-                const entry = ensureCartEntry(found);
-                entry.qty += qty;
-              }
-            });
-          }
-          renderGrid();
-          updateSummary();
-          const { netSum } = getNetTotals();
-          const finalText = data.cart && data.cart.length
-            ? `${data.replyText.trim()}\n\nSavat jami: ${formatSum(netSum)} сум`
-            : data.replyText.trim();
-          appendMessage("bot", finalText);
-        }
-      } catch (e) {
-        handledByServer = false;
-      }
-
-      if (!handledByServer) {
-        const local = smartFullCatalogMatch(msg);
-        renderGrid();
-        updateSummary();
-        const { netSum } = getNetTotals();
-        appendMessage("bot", `${local.reply}\n\nSavat jami: ${formatSum(netSum)} сум`);
-      }
-
-      sendAssistantBtn.disabled = false;
-      assistantState.textContent = "Aloqada • O‘zbekcha yordamchi";
-    }
-
-    assistantInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendAssistantMessage();
-    });
-
-    const lightboxModal = document.getElementById("lightboxModal");
-    const lightboxImgWrap = document.getElementById("lightboxImgWrap");
-    const lightboxTitle = document.getElementById("lightboxTitle");
-    const lightboxMeta = document.getElementById("lightboxMeta");
-    const lightboxPromo = document.getElementById("lightboxPromo");
-
-    function openLightbox(item) {
-      const unitPrice = getUnitPrice(item);
-      lightboxImgWrap.innerHTML = "";
-      if (item.photo && item.photo.trim() !== "") {
-        const img = document.createElement("img");
-        img.src = item.photo.trim();
-        img.alt = item.name;
-        img.onerror = () => {
-          lightboxImgWrap.innerHTML = '<div style="padding:24px;color:#9aa5b4;font-size:14px;">Фото скоро</div>';
-        };
-        lightboxImgWrap.appendChild(img);
+      if (s.includes("quti") || s.includes("хот")) {
+        picked = ["sos_1", "sos_3"];
+        text = "Qutidagi sosiskalar xot-dog, novvoyxona, qurilish yoki maktab uchun. Savatga qo‘shdim!";
+      } else if (s.includes("kilo") || s.includes("кг")) {
+        picked = ["skg_4", "skg_5"];
+        text = "Kilolik sosiskalarni 1–3 kg sinab ko‘rishga yoki 5 kg rulonda olish mumkin. Qo‘shdim!";
+      } else if (s.includes("nonushta") || s.includes("завтрак")) {
+        picked = ["zav_3", "zav_2"];
+        text = "Nonushtaga «Для завтрака М» eng ishonchlisi, «Афсона» esa o‘rta variant. Qo‘shdim!";
+      } else if (s.includes("pishloq") || s.includes("tushonka") || s.includes("тушон")) {
+        picked = ["syr_4", "syr_9"];
+        text = "Тушёнка Атабеков va Сыр Моцарелла qo‘shildi!";
+      } else if (s.includes("qazi") || s.includes("delikates")) {
+        picked = ["del_11", "del_1"];
+        text = "Кази Атабеков va Ден Ночь savatga qo‘shildi!";
       } else {
-        lightboxImgWrap.innerHTML = '<div style="padding:24px;color:#9aa5b4;font-size:14px;">Фото скоро</div>';
+        picked = ["kg_20", "kg_22", "kop_14"];
+        text = "Eng top kolbasalar savatga qo‘shildi!";
       }
-      lightboxTitle.textContent = item.name;
-      if (typeof item.boxQty === "number" && item.boxQty > 0) {
-        lightboxMeta.textContent = `В коробке: ${item.boxQty} шт. · Цена за коробку: ${formatSum(unitPrice)} сум`;
-      } else if (typeof item.outputKg === "number" && item.outputKg > 0) {
-        lightboxMeta.textContent = `${formatSum(item.price)} сум/кг · Выход: ${item.outputKg} кг · Сумма выхода: ${formatSum(unitPrice)} сум`;
-      } else {
-        lightboxMeta.textContent = `${formatSum(item.price)} сум`;
-      }
-      lightboxPromo.textContent = item.promo || "";
-      lightboxPromo.style.display = item.promo ? "block" : "none";
-      lightboxModal.classList.add("open");
+
+      for (const id of picked) addQty(id, 1);
+      pushBubble("bot", text);
     }
 
-    function closeLightbox() {
-      lightboxModal.classList.remove("open");
+    function handleSend(customText) {
+      const text = (typeof customText === "string" ? customText : chatInput.value).trim();
+      if (!text) return;
+      if (typeof customText !== "string") chatInput.value = "";
+      pushBubble("user", text);
+      replyToQuery(text);
     }
 
-    lightboxModal.onclick = closeLightbox;
-    document.getElementById("closeLightboxBtn").onclick = closeLightbox;
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeLightbox();
-        closeAssistant();
-      }
+    document.getElementById("openRobiyaBtn").addEventListener("click", openModal);
+    document.getElementById("openRobiyaBottomBtn").addEventListener("click", openModal);
+    document.getElementById("closeRobiyaBtn").addEventListener("click", closeModal);
+    document.getElementById("sendChatBtn").addEventListener("click", () => handleSend());
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleSend();
     });
 
-    function renderTabs() {
-      const tabsEl = document.getElementById("tabs");
-      tabsEl.innerHTML = "";
-      categories.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.className = "tab" + (!searchQuery && cat === activeCategory ? " active" : "");
-        btn.textContent = cat;
-        btn.onclick = () => {
-          searchQuery = "";
-          document.getElementById("searchInput").value = "";
-          activeCategory = cat;
-          renderTabs();
-          renderGrid();
-        };
-        tabsEl.appendChild(btn);
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        handleSend(chip.getAttribute("data-ask"));
       });
-    }
-
-    function renderGrid() {
-      const gridEl = document.getElementById("grid");
-      gridEl.innerHTML = "";
-
-      const q = searchQuery.trim().toLowerCase();
-      const items = q
-        ? ALL_ITEMS.filter((it) => it.name.toLowerCase().includes(q) || it.category.toLowerCase().includes(q))
-        : (CATALOG[activeCategory] || []);
-
-      if (!items.length) {
-        gridEl.innerHTML = '<div style="grid-column:1/-1;color:#9aa5b4;padding:16px;">Ничего не найдено</div>';
-        return;
-      }
-
-      items.forEach((item) => {
-        const entry = cart[item.id] || { qty: 0, returnedQty: 0 };
-        const canReturn = isReturnAllowed(item);
-        const unitPrice = getUnitPrice(item);
-        const isBox = typeof item.boxQty === "number" && item.boxQty > 0;
-
-        const card = document.createElement("div");
-        card.className = "card";
-
-        const photoBox = document.createElement("div");
-        photoBox.className = "photo-box";
-        photoBox.onclick = () => openLightbox(item);
-
-        if (item.photo && item.photo.trim() !== "") {
-          const img = document.createElement("img");
-          img.src = item.photo.trim();
-          img.alt = item.name;
-          img.loading = "lazy";
-          img.onerror = () => {
-            photoBox.innerHTML = "Фото скоро";
-          };
-          photoBox.appendChild(img);
-        } else {
-          photoBox.textContent = "Фото скоро";
-        }
-
-        const title = document.createElement("div");
-        title.className = "title";
-        title.textContent = isBox ? `${item.name} (кор. ${item.boxQty} шт.)` : item.name;
-
-        const price = document.createElement("div");
-        price.className = "price";
-        if (isBox) {
-          price.textContent = `Коробка ${item.boxQty} шт.: ${formatSum(unitPrice)} сум`;
-        } else if (typeof item.outputKg === "number" && item.outputKg > 0) {
-          price.textContent = `${formatSum(item.price)} сум/кг (выход ${item.outputKg} кг)`;
-        } else {
-          price.textContent = `${formatSum(item.price)} сум`;
-        }
-
-        const outputInfo = document.createElement("div");
-        outputInfo.className = "output-info";
-        outputInfo.textContent = isBox
-          ? `К оплате за 1 коробку: ${formatSum(unitPrice)} сум`
-          : `Цена за шт./выход: ${formatSum(unitPrice)} сум`;
-
-        card.appendChild(photoBox);
-        card.appendChild(title);
-        card.appendChild(price);
-        card.appendChild(outputInfo);
-
-        if (item.promo) {
-          const promo = document.createElement("div");
-          promo.className = "promo-badge";
-          promo.textContent = item.promo;
-          card.appendChild(promo);
-        }
-
-        if (!canReturn) {
-          const noRet = document.createElement("div");
-          noRet.className = "no-return-note";
-          noRet.textContent = "Возврат не предусмотрен";
-          card.appendChild(noRet);
-        }
-
-        const controls = document.createElement("div");
-        controls.className = "controls";
-
-        const minusBtn = document.createElement("button");
-        minusBtn.className = "btn";
-        minusBtn.textContent = "−";
-        minusBtn.disabled = entry.qty <= 0;
-        minusBtn.onclick = () => changeQty(item, -1);
-
-        const qtySpan = document.createElement("span");
-        qtySpan.className = "qty";
-        qtySpan.textContent = entry.qty;
-
-        const plusBtn = document.createElement("button");
-        plusBtn.className = "btn";
-        plusBtn.textContent = "+";
-        plusBtn.onclick = () => changeQty(item, 1);
-
-        controls.appendChild(minusBtn);
-        controls.appendChild(qtySpan);
-        controls.appendChild(plusBtn);
-        card.appendChild(controls);
-
-        const retBtn = document.createElement("button");
-        retBtn.className = "return-btn";
-        retBtn.textContent = entry.returnedQty > 0 ? `Возврат: ${entry.returnedQty}` : "Возврат";
-        retBtn.disabled = !canReturn || entry.returnedQty >= entry.qty || entry.qty <= 0;
-        retBtn.onclick = () => returnOneItem(item);
-        card.appendChild(retBtn);
-
-        gridEl.appendChild(card);
-      });
-    }
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderTabs();
-      renderGrid();
     });
 
-    const checkoutModal = document.getElementById("checkoutModal");
-    const orderPreview = document.getElementById("orderPreview");
-
-    function buildOrderPayload(company, phone) {
-      const entries = Object.values(cart).filter((x) => x.qty > 0);
-      const { totalCount, netSum } = getNetTotals();
-      const lines = [
-        "🛒 Заказ из каталога (Robiya Jonli Yordamchi)",
-        `🏪 Фирма / точка: ${company}`,
-        `📞 Телефон: ${phone}`,
-        "",
-        "📦 Позиции:"
-      ];
-      entries.forEach(({ item, qty, returnedQty }, idx) => {
-        const unitPrice = getUnitPrice(item);
-        const unitLabel = getUnitLabel(item);
-        const effRet = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
-        const lineSum = qty * unitPrice - effRet * unitPrice;
-        const boxNote = typeof item.boxQty === "number" && item.boxQty > 0 ? ` [кор. ${item.boxQty} шт.]` : "";
-        lines.push(
-          `${idx + 1}. ${item.name}${boxNote} — ${qty} ${unitLabel}.${effRet > 0 ? ` (возврат ${effRet} ${unitLabel}.)` : ""} = ${formatSum(lineSum)} сум`
-        );
-      });
-      lines.push("", `📊 Позиций: ${totalCount}`, `💰 Итого: ${formatSum(netSum)} сум`);
-      return lines.join("\n");
-    }
-
-    document.getElementById("openCheckoutBtn").onclick = () => {
-      const { totalCount } = getNetTotals();
-      if (!totalCount) {
-        alert("Выберите хотя бы один товар.");
-        return;
-      }
-      const company = document.getElementById("companyInput").value.trim() || "Точка";
-      const phone = document.getElementById("phoneInput").value.trim() || "не указан";
-      orderPreview.textContent = buildOrderPayload(company, phone);
-      checkoutModal.classList.add("open");
-    };
-
-    document.getElementById("closeCheckoutBtn").onclick = () => {
-      checkoutModal.classList.remove("open");
-    };
-
-    document.getElementById("confirmSendBtn").onclick = async () => {
-      const company = document.getElementById("companyInput").value.trim();
-      const phone = document.getElementById("phoneInput").value.trim();
-      if (!company || !phone) {
-        alert("Заполните название фирмы/точки и номер телефона.");
-        return;
-      }
-      const sendBtn = document.getElementById("confirmSendBtn");
-      sendBtn.disabled = true;
-      sendBtn.textContent = "Отправка...";
-
+    document.getElementById("speakBtn").addEventListener("click", () => {
+      if (!lastReply || !("speechSynthesis" in window)) return;
       try {
-        const text = buildOrderPayload(company, phone);
-        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.description || "Ошибка отправки");
-
-        Object.keys(cart).forEach((k) => delete cart[k]);
-        renderGrid();
-        updateSummary();
-        checkoutModal.classList.remove("open");
-        alert("Заказ успешно отправлен!");
-      } catch (err) {
-        alert("Ошибка: " + err.message);
-      } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = "Отправить заказ";
-      }
-    };
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(lastReply);
+        u.lang = "uz-UZ";
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    });
 
     renderTabs();
     renderGrid();
-    updateSummary();
+    renderTotals();
   </script>
 </body>
 </html>

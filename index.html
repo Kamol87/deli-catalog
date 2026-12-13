@@ -95,7 +95,6 @@
     }
     .jonli-btn:active { transform: scale(0.98); }
 
-    /* Модальное окно живой Робии */
     .assistant-backdrop {
       position: fixed;
       inset: 0;
@@ -248,19 +247,10 @@
       color: #fff;
       font-size: 13.5px;
     }
-    .mic-mini-btn {
-      border: none;
-      border-radius: 11px;
-      padding: 0 12px;
-      background: #2563eb;
-      color: #fff;
-      font-size: 15px;
-      cursor: pointer;
-    }
     .send-msg-btn {
       border: none;
       border-radius: 11px;
-      padding: 0 14px;
+      padding: 0 16px;
       background: #10b981;
       color: #042016;
       font-size: 13px;
@@ -268,7 +258,6 @@
       cursor: pointer;
     }
 
-    /* Каталог */
     .search-input {
       width: 100%;
       padding: 10px 12px;
@@ -442,7 +431,6 @@
       cursor: pointer;
     }
 
-    /* Модалка оформления и лайтбокс */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -563,7 +551,7 @@
       <img src="robiya.png" alt="Robiya" class="avatar-sm" onerror="this.style.display='none'" />
       <div class="robiya-meta">
         <div class="robiya-name"><span class="online-dot"></span> Robiya</div>
-        <div class="robiya-sub">Maslahat beradi, savat yig‘adi va buyurtma yuboradi</div>
+        <div class="robiya-sub">Butun katalog bo‘yicha tavsiya, savat va buyurtma</div>
       </div>
     </div>
     <button class="jonli-btn" onclick="openAssistant()">Jonli Yordamchi</button>
@@ -581,7 +569,6 @@
     <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
   </div>
 
-  <!-- Окно живой продавщицы Робии -->
   <div class="assistant-backdrop" id="assistantModal" onclick="if(event.target===this) closeAssistant()">
     <div class="assistant-card">
       <div class="assistant-top">
@@ -589,7 +576,7 @@
           <img src="robiya.png" alt="Robiya" class="assistant-avatar" onerror="this.style.display='none'" />
           <div>
             <div class="assistant-title">Robiya — Jonli Yordamchi</div>
-            <div class="assistant-state" id="assistantState">Aloqada • Buyurtma yig‘ishga tayyor</div>
+            <div class="assistant-state" id="assistantState">Aloqada • O‘zbekcha yordamchi</div>
           </div>
         </div>
         <button class="close-assistant-btn" onclick="closeAssistant()">Yopish</button>
@@ -598,10 +585,13 @@
       <div class="chat-feed" id="chatFeed"></div>
 
       <div class="suggest-strip">
-        <button class="suggest-chip" onclick="quickAsk('Do‘kon uchun xit mahsulotlardan tavsiya bering')">🔥 Xitlar tavsiyasi</button>
-        <button class="suggest-chip" onclick="quickAsk('Qutidagi sosiskalardan 1 tadan qo‘shing')">📦 Sosiskalar (quti)</button>
-        <button class="suggest-chip" onclick="quickAsk('Dasturxon va mehmonlar uchun nima olasiz?')">🎉 Dasturxonga</button>
-        <button class="suggest-chip" onclick="quickAsk('Hozirgi buyurtma summasi qancha?')">💰 Summa</button>
+        <button class="suggest-chip" onclick="quickAsk('Do‘kon uchun butun katalogdan eng zo‘r tanlov')">🔥 Eng zo‘r tanlov</button>
+        <button class="suggest-chip" onclick="quickAsk('Qutidagi sosiskalardan tanlab bering')">📦 Qutidagi sosiskalar</button>
+        <button class="suggest-chip" onclick="quickAsk('Kolbasa va dudlanganlardan tavsiya bering')">🍖 Kolbasa va dudlangan</button>
+        <button class="suggest-chip" onclick="quickAsk('Pishloq va tushonkadan qo‘shing')">🧀 Pishloq va tushonka</button>
+        <button class="suggest-chip" onclick="quickAsk('Nonushta uchun nima olasiz?')">🍳 Nonushtaga</button>
+        <button class="suggest-chip" onclick="quickAsk('Dasturxon va mehmonlar uchun tavsiya')">🎉 Dasturxonga</button>
+        <button class="suggest-chip" onclick="quickAsk('Savatdagi summa qancha?')">💰 Summa</button>
       </div>
 
       <div class="assistant-cart-bar">
@@ -610,14 +600,12 @@
       </div>
 
       <div class="assistant-input-row">
-        <input type="text" class="assistant-input" id="assistantInput" placeholder="Yozing yoki ayting: masalan, 300 mingga tavsiya..." />
-        <button class="mic-mini-btn" onclick="startVoiceInAssistant()" title="Ovoz">🎤</button>
+        <input type="text" class="assistant-input" id="assistantInput" placeholder="Masalan: 500 mingga tavsiya yoki qazi, pishloq..." />
         <button class="send-msg-btn" onclick="sendAssistantMessage()">Yuborish</button>
       </div>
     </div>
   </div>
 
-  <!-- Модалка оформления заказа -->
   <div class="modal-backdrop" id="checkoutModal">
     <div class="modal">
       <h2>Оформление заказа</h2>
@@ -637,7 +625,6 @@
     </div>
   </div>
 
-  <!-- Лайтбокс фото -->
   <div class="lightbox-backdrop" id="lightboxModal">
     <div class="lightbox-card" onclick="event.stopPropagation()">
       <button class="lightbox-close" id="closeLightboxBtn" aria-label="Закрыть">×</button>
@@ -877,7 +864,27 @@
       if (ms) ms.textContent = formatSum(netSum);
     }
 
-    // Живая Робия: модальный чат + умный резерв при сбое сети
+    // Озвучка строго на узбекском (uz-UZ)
+    function speakUzbek(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const cleaned = String(text || "")
+          .replace(/[^\p{L}\p{N}\s.,!?-]/gu, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 260);
+        if (!cleaned) return;
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        utter.lang = "uz-UZ";
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const uzVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("uz"));
+        if (uzVoice) utter.voice = uzVoice;
+        utter.rate = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
     const assistantModal = document.getElementById("assistantModal");
     const chatFeed = document.getElementById("chatFeed");
     const assistantInput = document.getElementById("assistantInput");
@@ -892,25 +899,14 @@
       chatFeed.scrollTop = chatFeed.scrollHeight;
     }
 
-    function speakTextSafe(text) {
-      if (!("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "uz-UZ";
-        utter.rate = 1.0;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
-
     function openAssistant() {
       assistantModal.classList.add("open");
       updateSummary();
       if (!greetedOnce) {
         greetedOnce = true;
-        const hello = "Assalomu alaykum! Men Robiya — «Atabekov» mahsulotlari bo‘yicha yordamchingizman.\n\nDo‘kon uchun xit mahsulotlar, qutidagi sosiskalar yoki dasturxon uchun eng zo‘r variantlarni tanlab, savatga qo‘shib beraman. Nima maqsadda buyurtma qilmoqchisiz?";
+        const hello = "Assalomu alaykum! Men Robiya — «Atabekov» katalogi bo‘yicha yordamchingizman.\n\nButun katalogdan (qutidagi sosiskalar, kilolik, dudlangan, doktor, nonushta, pishloq-tushonka va delikateslar) sizga mosini tanlab, savatga qo‘shib beraman. Qanday buyurtma qilamiz?";
         appendMessage("bot", hello);
-        speakTextSafe("Assalomu alaykum! Men Robiya, buyurtma tanlashda yordam beraman.");
+        speakUzbek("Assalomu alaykum! Men Robiya, katalog bo‘yicha buyurtma yig‘ishda yordam beraman.");
       }
     }
 
@@ -931,13 +927,11 @@
       sendAssistantMessage();
     }
 
-    // Умный локальный подбор товаров, если сервер не ответил или пользователь попросил конкретно
-    function smartLocalMatch(query) {
+    // Полный подбор по всему каталогу (все 8 категорий и бюджет)
+    function smartFullCatalogMatch(query) {
       const q = query.toLowerCase();
       const added = [];
-      let reply = "";
-
-      const addItemById = (id, qty = 1) => {
+      const addById = (id, qty = 1) => {
         const found = ALL_ITEMS.find((it) => it.id === id);
         if (!found) return null;
         const entry = ensureCartEntry(found);
@@ -946,50 +940,80 @@
         return found;
       };
 
-      if (q.includes("summa") || q.includes("qancha") || q.includes("итого") || q.includes("сум")) {
+      if (q.includes("summa") || q.includes("qancha") || q.includes("итого")) {
         const { totalCount, netSum } = getNetTotals();
         return {
           reply: totalCount > 0
-            ? `Hozir savatda ${totalCount} ta pozitsiya, jami ${formatSum(netSum)} so‘m bo‘ldi. Buyurtmani yuborishga tayyormisiz?`
-            : "Savat hozircha bo‘sh. Qanday mahsulot qo‘shay — sosiskami, kolbasami yoki delikates?",
-          added: []
+            ? `Hozir savatda ${totalCount} ta pozitsiya, jami ${formatSum(netSum)} so‘m bo‘ldi. Buyurtmani yuborish mumkin.`
+            : "Savat hozircha bo‘sh. Qaysi bo‘limdan yoki qanday summaga mahsulot tanlab beray?"
         };
       }
 
-      if (q.includes("quti") || q.includes("короб") || q.includes("sosisk")) {
-        addItemById("sos_1", 1);
-        addItemById("sos_3", 1);
-        reply = "Xit qutidagi sosiskalardan savatga qo‘shdim:\n• Хот-Дог Кэнадискый (кор. 24 шт.) — 271 200 сум\n• Чиккен (кор. 24 шт.) — 340 800 сум";
-        return { reply, added };
-      }
+      // Проверяем указанный бюджет в тысячах/миллионах
+      let budget = 0;
+      const mlnMatch = q.match(/(\d+(?:[.,]\d+)?)\s*(mln|million|млн)/);
+      const mingMatch = q.match(/(\d+)\s*(ming|k|тыс)/);
+      const rawNumMatch = q.match(/\b(\d{5,7})\b/);
+      if (mlnMatch) budget = Math.round(parseFloat(mlnMatch[1].replace(",", ".")) * 1000000);
+      else if (mingMatch) budget = parseInt(mingMatch[1], 10) * 1000;
+      else if (rawNumMatch) budget = parseInt(rawNumMatch[1], 10);
 
-      if (q.includes("to‘y") || q.includes("toy") || q.includes("dasturxon") || q.includes("мехмон") || q.includes("торжеств")) {
-        addItemById("del_9", 1);
-        addItemById("kg_20", 1);
-        addItemById("syr_3", 1);
-        reply = "Dasturxon va mehmonlar uchun eng o‘tuvchi tanlovni savatga soldim:\n• Кази Афсона — 233 700 сум\n• Шедевр Атабеков 1 кг — 73 200 сум\n• Сыр Караван — 48 600 сум";
-        return { reply, added };
-      }
+      // 1. Точный поиск по словам из всего каталога
+      const cleanTokens = q
+        .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+        .split(/\s+/)
+        .filter((w) => w.length >= 3 && !["uchun", "qo‘sh", "qosh", "bering", "tavsiya", "quti", "korobka", "sosiska", "kolbasa", "pishloq", "delikates", "nonushta", "dasturxon"].includes(w));
 
-      // Поиск по словам из каталога
-      const words = q.split(/[\s,.;!?]+/).filter((w) => w.length >= 3);
-      for (const word of words) {
-        const hit = ALL_ITEMS.find((it) => it.name.toLowerCase().includes(word));
-        if (hit) {
-          addItemById(hit.id, 1);
-          const uPrice = getUnitPrice(hit);
-          reply = `Topdim va savatga qo‘shdim: ${hit.name} — ${formatSum(uPrice)} сум. Yana nimadir qo‘shamizmi?`;
-          break;
+      for (const tok of cleanTokens) {
+        const matches = ALL_ITEMS.filter((it) => it.name.toLowerCase().includes(tok));
+        if (matches.length) {
+          matches.slice(0, 2).forEach((m) => addById(m.id, 1));
+          const listText = added.map((x) => `• ${x.item.name} — ${formatSum(getUnitPrice(x.item))} сум`).join("\n");
+          return {
+            reply: `Katalogdan topib savatga qo‘shdim:\n${listText}`
+          };
         }
       }
 
-      if (!reply) {
-        addItemById("kg_22", 1);
-        addItemById("dok_7", 1);
-        reply = "Do‘konda eng tez sotiladigan xitlardan savatga qo‘shdim:\n• Атабеков ПК 65 — 94 600 сум\n• Особая Докторская — 36 950 сум\n\nYana qaysi yo‘nalish kerak: sosiskami, pishloqmi yoki kolbasa?";
+      // 2. Подбор по категориям и сценариям всего каталога
+      if (q.includes("quti") || q.includes("короб") || q.includes("sosisk")) {
+        ["sos_1", "sos_3", "sos_5", "sos_7", "skg_4", "skg_5"].forEach((id) => addById(id, 1));
+      } else if (q.includes("dud") || q.includes("kop") || q.includes("kolbasa") || q.includes("kilo")) {
+        ["kop_14", "kop_7", "kg_16", "kg_22", "kg_20"].forEach((id) => addById(id, 1));
+      } else if (q.includes("pishloq") || q.includes("syr") || q.includes("tushonka") || q.includes("тушон")) {
+        ["syr_9", "syr_3", "syr_4", "syr_6"].forEach((id) => addById(id, 1));
+      } else if (q.includes("nonushta") || q.includes("завтрак") || q.includes("doktor")) {
+        ["zav_2", "zav_5", "dok_7", "dok_12", "sos_9"].forEach((id) => addById(id, 1));
+      } else if (q.includes("to‘y") || q.includes("toy") || q.includes("dasturxon") || q.includes("delikates") || q.includes("mehmon") || q.includes("qazi")) {
+        ["del_9", "del_2", "del_6", "kg_23", "syr_3"].forEach((id) => addById(id, 1));
+      } else {
+        // Широкий микс из разных категорий каталога
+        ["sos_1", "kop_14", "kg_22", "dok_7", "syr_4", "del_2"].forEach((id) => addById(id, 1));
       }
 
-      return { reply, added };
+      // Если указан бюджет — оставляем в добавленном только то, что влезает в бюджет
+      if (budget > 0 && added.length > 1) {
+        let running = 0;
+        const kept = [];
+        for (const entry of added) {
+          const p = getUnitPrice(entry.item) * entry.qty;
+          if (running + p <= budget || kept.length === 0) {
+            running += p;
+            kept.push(entry);
+          } else {
+            cart[entry.item.id].qty -= entry.qty;
+          }
+        }
+        const lines = kept.map((x) => `• ${x.item.name} — ${formatSum(getUnitPrice(x.item))} сум`).join("\n");
+        return {
+          reply: `${formatSum(budget)} so‘m atrofida savatga tanladim (${formatSum(running)} сум):\n${lines}`
+        };
+      }
+
+      const lines = added.map((x) => `• ${x.item.name} — ${formatSum(getUnitPrice(x.item))} сум`).join("\n");
+      return {
+        reply: `Katalogdan mos mahsulotlarni savatga qo‘shdim:\n${lines}\n\nYana qaysi turidan qo‘shamiz yoki buyurtmani yuboramizmi?`
+      };
     }
 
     async function sendAssistantMessage() {
@@ -1026,53 +1050,28 @@
             ? `${data.replyText.trim()}\n\nSavat jami: ${formatSum(netSum)} сум`
             : data.replyText.trim();
           appendMessage("bot", finalText);
-          speakTextSafe(data.replyText.trim());
+          speakUzbek(data.replyText.trim());
         }
       } catch (e) {
         handledByServer = false;
       }
 
       if (!handledByServer) {
-        const local = smartLocalMatch(msg);
+        const local = smartFullCatalogMatch(msg);
         renderGrid();
         updateSummary();
         const { netSum } = getNetTotals();
         appendMessage("bot", `${local.reply}\n\nSavat jami: ${formatSum(netSum)} сум`);
-        speakTextSafe(local.reply.replace(/\n+/g, ". "));
+        speakUzbek(local.reply.replace(/\n+/g, ". "));
       }
 
-      assistantState.textContent = "Aloqada • Buyurtma yig‘ishga tayyor";
+      assistantState.textContent = "Aloqada • O‘zbekcha yordamchi";
     }
 
     assistantInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") sendAssistantMessage();
     });
 
-    function startVoiceInAssistant() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        appendMessage("bot", "Bu qurilmada ovozli kiritish yo‘q — savolni shu yerga yozib yuboring.");
-        return;
-      }
-      const rec = new SpeechRec();
-      rec.lang = "uz-UZ";
-      rec.interimResults = false;
-      assistantState.textContent = "Eshitayapman...";
-      rec.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        assistantInput.value = transcript;
-        sendAssistantMessage();
-      };
-      rec.onerror = () => {
-        assistantState.textContent = "Aloqada • Buyurtma yig‘ishga tayyor";
-      };
-      rec.onend = () => {
-        assistantState.textContent = "Aloqada • Buyurtma yig‘ishga tayyor";
-      };
-      rec.start();
-    }
-
-    // Лайтбокс фото
     const lightboxModal = document.getElementById("lightboxModal");
     const lightboxImgWrap = document.getElementById("lightboxImgWrap");
     const lightboxTitle = document.getElementById("lightboxTitle");
@@ -1256,7 +1255,6 @@
       renderGrid();
     });
 
-    // Оформление заказа в Telegram
     const checkoutModal = document.getElementById("checkoutModal");
     const orderPreview = document.getElementById("orderPreview");
 

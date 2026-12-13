@@ -31,34 +31,30 @@
       background: #0f172a;
       overflow: hidden;
     }
-    .hero img {
+    .hero img,
+    .hero video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: top center;
+      display: block;
+    }
+    .hero img {
       transform-origin: 50% 35%;
       animation: idleBreath 4.2s infinite ease-in-out;
     }
+    .hero video {
+      display: none;
+    }
     .hero.speaking img {
-      animation: addressUser 2.2s infinite ease-in-out;
+      display: none;
+    }
+    .hero.speaking video {
+      display: block;
     }
     @keyframes idleBreath {
       0%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
       50% { transform: scale(1.012) translateY(-2px) rotate(0.3deg); }
-    }
-    @keyframes addressUser {
-      0%   { transform: scale(1.02) translateY(-2px) rotate(-0.8deg); }
-      25%  { transform: scale(1.04) translateY(-5px) rotate(0.9deg); }
-      50%  { transform: scale(1.025) translateY(-1px) rotate(-0.5deg); }
-      75%  { transform: scale(1.045) translateY(-4px) rotate(0.7deg); }
-      100% { transform: scale(1.02) translateY(-2px) rotate(-0.8deg); }
-    }
-    .hero.speaking::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      box-shadow: inset 0 -45px 60px rgba(16, 185, 129, 0.14);
-      pointer-events: none;
     }
     .status-badge {
       position: absolute;
@@ -72,6 +68,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      z-index: 2;
     }
     .dot {
       width: 8px;
@@ -128,6 +125,7 @@
   <div class="phone">
     <div class="hero" id="heroBox">
       <img id="avatarImg" src="robiya.png" alt="Robiya" />
+      <video id="avatarVideo" playsinline></video>
       <div class="status-badge">
         <span class="dot"></span>
         <span id="statusText">Robiya tayyor</span>
@@ -155,24 +153,23 @@
     const STEPS = [
       {
         text: "Assalomu alaykum, qarindosh! Yaxshi ishlayapsizmi? Juda zo‘r bo‘ldi kelganingiz. Buyurtma tanlashda tavsiya bersam bo‘ladimi?",
-        audio: "step1.mp3"
+        video: "step1.mp4"
       },
       {
         text: "Unda bir aniqlashtirib olaylik: taxminan qancha summaga mo‘ljallayapsiz va ko‘proq dudlangan mahsulotlarmi yoki qaynatilganlarimi? Bilasiz-ku, bizning mahsulotlar shunaqa mazali — vitrinaga qarasangiz, o‘zingiz ham men ham savatchaga tushay deb turadi! Keling, barcha kategoriyalardan — tovuqli ham, mol go‘shtidan ham — eng zo‘rlarini ko‘rib chiqamiz.",
-        audio: "step2.mp3"
+        video: "step2.mp4"
       },
       {
         text: "Agar hozircha hammasi yetarli bo‘lsa, bemalol, aka yoki opajon, ertaga qo‘shib yozib yuboramiz. Barakasini bersin, pullaringiz, savdolaringiz ko‘paysin! Xizmat bo‘lsa, har doim shu yerdaman.",
-        audio: "step3.mp3"
+        video: "step3.mp4"
       }
     ];
 
     const heroBox = document.getElementById("heroBox");
+    const avatarVideo = document.getElementById("avatarVideo");
     const statusText = document.getElementById("statusText");
     const uzText = document.getElementById("uzText");
     const heardBox = document.getElementById("heardBox");
-
-    let currentAudio = null;
 
     function playStep(index) {
       stopAll(false);
@@ -180,34 +177,35 @@
       uzText.textContent = step.text;
       heardBox.textContent = "";
 
-      const player = new Audio(step.audio);
-      currentAudio = player;
+      avatarVideo.src = step.video;
+      avatarVideo.muted = false;
+      avatarVideo.currentTime = 0;
 
-      player.onplay = () => {
+      avatarVideo.onplay = () => {
         heroBox.classList.add("speaking");
-        statusText.textContent = "Robiya sizga murojaat qilyapti...";
+        statusText.textContent = "Robiya gapiryapti...";
       };
-      player.onended = () => {
+      avatarVideo.onended = () => {
         heroBox.classList.remove("speaking");
+        avatarVideo.removeAttribute("src");
+        avatarVideo.load();
         statusText.textContent = "Robiya tayyor";
       };
-      player.onerror = () => {
+      avatarVideo.onerror = () => {
         heroBox.classList.remove("speaking");
-        statusText.textContent = "MP3 topilmadi";
-        heardBox.textContent = `Fayl yuklanmagan: ${step.audio}`;
+        statusText.textContent = "MP4 topilmadi";
+        heardBox.textContent = `Fayl yuklanmagan: ${step.video}`;
       };
 
-      player.play().catch(() => {
+      avatarVideo.play().catch(() => {
         statusText.textContent = "Ovozni bosing";
       });
     }
 
     function stopAll(clearStatus = true) {
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-        currentAudio = null;
-      }
+      avatarVideo.pause();
+      avatarVideo.removeAttribute("src");
+      avatarVideo.load();
       heroBox.classList.remove("speaking");
       if (clearStatus) statusText.textContent = "To‘xtatildi";
     }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Robiya — O‘zbek ovozli yordamchi</title>
+  <title>Robiya — Buyurtma yordamchisi</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -18,7 +18,7 @@
     }
     .phone {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: #1f2937;
       border-radius: 28px;
       overflow: hidden;
@@ -27,7 +27,7 @@
     }
     .hero {
       position: relative;
-      height: 350px;
+      height: 310px;
       background: #0f172a;
       overflow: hidden;
     }
@@ -43,15 +43,9 @@
       transform-origin: 50% 35%;
       animation: idleBreath 4.2s infinite ease-in-out;
     }
-    .hero video {
-      display: none;
-    }
-    .hero.speaking img {
-      display: none;
-    }
-    .hero.speaking video {
-      display: block;
-    }
+    .hero video { display: none; }
+    .hero.speaking img { display: none; }
+    .hero.speaking video { display: block; }
     @keyframes idleBreath {
       0%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
       50% { transform: scale(1.012) translateY(-2px) rotate(0.3deg); }
@@ -80,44 +74,78 @@
       background: #f59e0b;
       box-shadow: 0 0 10px #f59e0b;
     }
-    .panel {
-      padding: 18px;
-    }
+    .panel { padding: 16px; }
     .subtitle-box {
       background: #111827;
       border-radius: 16px;
-      padding: 14px;
-      font-size: 15px;
+      padding: 12px 14px;
+      font-size: 14px;
       line-height: 1.45;
-      min-height: 88px;
+      min-height: 76px;
       border: 1px solid #374151;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+    .cart-box {
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #60a5fa;
+    }
+    .cart-items {
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 12px;
+      color: #e5e7eb;
+      line-height: 1.4;
+    }
+    .quick-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: #273244;
+      color: #e2e8f0;
+      border: 1px solid #3b4963;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
     }
     .btn-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
     }
-    button {
+    button.action {
       border: none;
-      border-radius: 14px;
-      padding: 13px 12px;
-      font-size: 14px;
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
     }
-    button:active { transform: scale(0.98); }
     .btn-primary { background: #10b981; color: #06281e; grid-column: span 2; }
     .btn-step { background: #374151; color: #f9fafb; }
     .btn-mic { background: #2563eb; color: #ffffff; grid-column: span 2; }
-    .btn-stop { background: #7f1d1d; color: #fecaca; grid-column: span 2; }
+    .btn-clear { background: #374151; color: #fca5a5; }
+    .btn-stop { background: #7f1d1d; color: #fecaca; }
     .heard {
-      font-size: 13px;
+      font-size: 12px;
       color: #93c5fd;
       margin-top: 8px;
-      min-height: 18px;
+      min-height: 16px;
     }
   </style>
 </head>
@@ -133,16 +161,30 @@
     </div>
 
     <div class="panel">
-      <div class="subtitle-box" id="uzText">
-        Assalomu alaykum, qarindosh! Tugmani bosing — o‘zbekcha gaplashamiz.
+      <div class="subtitle-box" id="uzText">Assalomu alaykum! Buyurtma berish uchun tugmani bosing yoki ovozda mahsulot nomini ayting.</div>
+
+      <div class="cart-box">
+        <div class="cart-header">
+          <span>Savat: <span id="cartCount">0</span> dona</span>
+          <span>Jami: <span id="cartTotal">0</span> so‘m</span>
+        </div>
+        <div class="cart-items" id="cartItems">Hali mahsulot tanlanmagan.</div>
+      </div>
+
+      <div class="quick-row">
+        <button class="chip" onclick="addByQuery('Афсона')">+ Афсона</button>
+        <button class="chip" onclick="addByQuery('Салями')">+ Салями</button>
+        <button class="chip" onclick="addByQuery('Моцарелла')">+ Моцарелла</button>
+        <button class="chip" onclick="addByQuery('Кази')">+ Кази</button>
       </div>
 
       <div class="btn-grid">
-        <button class="btn-primary" onclick="playStep(0)">1. Salomlashish va boshlash</button>
-        <button class="btn-step" onclick="playStep(1)">2. Summa va hazil</button>
-        <button class="btn-step" onclick="playStep(2)">3. Xayrlashuv</button>
-        <button class="btn-mic" onclick="startListening()">🎤 Ovozda aytish (uz-UZ)</button>
-        <button class="btn-stop" onclick="stopAll()">⏹ To‘xtatish</button>
+        <button class="action btn-primary" onclick="playStep(0, true)">1. Salomlashish va taklif</button>
+        <button class="action btn-step" onclick="playStep(1, true)">2. Summa va assortiment</button>
+        <button class="action btn-step" onclick="playStep(2, true)">3. Buyurtmani yakunlash</button>
+        <button class="action btn-mic" onclick="startListening()">🎤 Ovozda buyurtma berish</button>
+        <button class="action btn-clear" onclick="clearCart()">🗑 Savatni tozalash</button>
+        <button class="action btn-stop" onclick="stopAll()">⏹ To‘xtatish</button>
       </div>
 
       <div class="heard" id="heardBox"></div>
@@ -156,26 +198,195 @@
         video: "step1.mp4"
       },
       {
-        text: "Unda bir aniqlashtirib olaylik: taxminan qancha summaga mo‘ljallayapsiz va ko‘proq dudlangan mahsulotlarmi yoki qaynatilganlarimi? Bilasiz-ku, bizning mahsulotlar shunaqa mazali — vitrinaga qarasangiz, o‘zingiz ham men ham savatchaga tushay deb turadi! Keling, barcha kategoriyalardan — tovuqli ham, mol go‘shtidan ham — eng zo‘rlarini ko‘rib chiqamiz.",
+        text: "Unda bir aniqlashtirib olaylik: taxminan qancha summaga mo‘ljallayapsiz va ko‘proq dudlangan mahsulotlarmi yoki qaynatilganlarimi? Keling, eng zo‘rlarini ko‘rib chiqamiz.",
         video: "step2.mp4"
       },
       {
-        text: "Agar hozircha hammasi yetarli bo‘lsa, bemalol, aka yoki opajon, ertaga qo‘shib yozib yuboramiz. Barakasini bersin, pullaringiz, savdolaringiz ko‘paysin! Xizmat bo‘lsa, har doim shu yerdaman.",
+        text: "Agar hozircha hammasi yetarli bo‘lsa, bemalol, aka yoki opajon, ertaga qo‘shib yozib yuboramiz. Barakasini bersin, savdolaringiz ko‘paysin!",
         video: "step3.mp4"
       }
     ];
 
+    const CATALOG = {
+      "Сосиски кг": [
+        { id: "skg_2", name: "Куринные (за кг)", price: 37600 },
+        { id: "skg_3", name: "Тигр (за кг)", price: 39300 },
+        { id: "skg_4", name: "Сарделька (за кг)", price: 42500 },
+        { id: "skg_5", name: "Молочные ТК (за кг)", price: 43200 },
+        { id: "skg_6", name: "Полосатый (за кг)", price: 44900 },
+        { id: "skg_7", name: "Охотничьи ГАЗ Афсона (за кг, выход 0.7)", price: 38920 },
+        { id: "skg_8", name: "Охотничьи Афсона в/у (за кг выход 200 г)", price: 11120 },
+        { id: "skg_9", name: "Молочные Атабеков (за кг)", price: 71700 }
+      ],
+      "Сосиски": [
+        { id: "sos_1", name: "Хот-Дог Кэнадискый", price: 11300 },
+        { id: "sos_2", name: "Охотничьи ТК (выход 150 г)", price: 11340 },
+        { id: "sos_3", name: "Чиккен", price: 14200 },
+        { id: "sos_4", name: "Атабеков Canada", price: 25100 },
+        { id: "sos_5", name: "Hot Dog America", price: 25900 },
+        { id: "sos_6", name: "Сыром Атабеков", price: 27800 },
+        { id: "sos_7", name: "Бир Зумда", price: 29400 },
+        { id: "sos_8", name: "С Сыром", price: 18720 },
+        { id: "sos_9", name: "Для завтрака (за кг, выход 450 г)", price: 14625 },
+        { id: "sos_10", name: "Пиканто", price: 35300 },
+        { id: "sos_11", name: "Молочные Атабеков 0.5 кг", price: 35850 },
+        { id: "sos_12", name: "Сарделька Рикко (выход 0.6)", price: 45720 },
+        { id: "sos_13", name: "Сарделька 1.1 кг", price: 46750 },
+        { id: "sos_14", name: "Венские Пирамида (за кг, выход 0.7)", price: 32970 },
+        { id: "sos_15", name: "Молочные Атабеков (выход 0.7)", price: 50190 },
+        { id: "sos_16", name: "Егерские Атабеков", price: 53340 },
+        { id: "sos_17", name: "Егерские Газ (выход 0.7)", price: 53340 },
+        { id: "sos_18", name: "Рикко", price: 55020 },
+        { id: "sos_19", name: "ТК с сыром (за кг 76600, выход 450 г)", price: 34470 }
+      ],
+      "Копчёные": [
+        { id: "kop_1", name: "Лаззат Б1", price: 11800 },
+        { id: "kop_2", name: "Краковская Афсона", price: 14190 },
+        { id: "kop_3", name: "Манзур Б1 0.5 кг", price: 14800 },
+        { id: "kop_4", name: "Манзур Б1 0.6 кг", price: 19200 },
+        { id: "kop_15", name: "Баварский", price: 17200 },
+        { id: "kop_5", name: "Австрийский", price: 22200 },
+        { id: "kop_6", name: "Невская Афсона", price: 23900 },
+        { id: "kop_7", name: "Милано", price: 27300 },
+        { id: "kop_8", name: "Турист", price: 28150 },
+        { id: "kop_9", name: "Крак Банан (за кг 39400, выход 180 г, шт.)", price: 7092 },
+        { id: "kop_10", name: "Атабеков Favorit", price: 38800 },
+        { id: "kop_11", name: "Атабеков А.А", price: 54000 },
+        { id: "kop_12", name: "Крак ТК Говяжий (за кг 67300, выход 200 г, шт.)", price: 13460 },
+        { id: "kop_13", name: "Атабеков Аристократ", price: 88850 },
+        { id: "kop_14", name: "Афсона", price: 25900 }
+      ],
+      "Килограммовые": [
+        { id: "kg_1", name: "Городская Афсона (за кг, выход 0.8)", price: 29200 },
+        { id: "kg_2", name: "Милано 55", price: 37840 },
+        { id: "kg_3", name: "Сервелат ТК (выход 0.8)", price: 39840 },
+        { id: "kg_4", name: "Сервалат Афсона (выход 0.8)", price: 38000 },
+        { id: "kg_5", name: "Пукон", price: 47700 },
+        { id: "kg_6", name: "Афсона 65", price: 48600 },
+        { id: "kg_7", name: "Московская Атабеков (за кг, выход 0.6)", price: 30168 },
+        { id: "kg_8", name: "Salame ТК", price: 53800 },
+        { id: "kg_9", name: "Севимли (за кг 67700, выход 0.8)", price: 54160 },
+        { id: "kg_10", name: "Салями Афсона (за кг 54400, выход 1.3)", price: 70720 },
+        { id: "kg_11", name: "Батон Афсона", price: 55900 },
+        { id: "kg_12", name: "Ташкент Сервелат ТК", price: 59600 },
+        { id: "kg_13", name: "Зернистый Атабеков (за кг 61860, выход 0.6)", price: 37116 },
+        { id: "kg_14", name: "Астория Атабеков (выход 0.8)", price: 61920 },
+        { id: "kg_15", name: "Шедевр М (за кг 42500, выход 1.5 кг)", price: 63750 },
+        { id: "kg_16", name: "Салями Атабеков (выход 0.8)", price: 67040 },
+        { id: "kg_17", name: "Говяжая ТК 65", price: 67700 },
+        { id: "kg_18", name: "Столичная (за кг 38200, выход 1.8)", price: 68760 },
+        { id: "kg_20", name: "Шедевр Атабеков 1 кг", price: 73200 },
+        { id: "kg_21", name: "Асл Сервелат Атабеков", price: 90240 },
+        { id: "kg_22", name: "Атабеков ПК 65", price: 94600 },
+        { id: "kg_23", name: "Сайёхат Атабеков (за кг 87700, выход 1.3)", price: 114010 },
+        { id: "kg_24", name: "Пукон Атабеков (за кг 97200, выход 1.2)", price: 116640 },
+        { id: "kg_25", name: "Шедевр Атабеков 2.5 кг", price: 183000 },
+        { id: "kg_26", name: "Атабеков 60 (за кг 85300, выход 1.2)", price: 85300, outputKg: 1.2 },
+        { id: "kg_27", name: "Охотничий Атабеков 0.7 (за кг 94100, выход 0.7)", price: 94100, outputKg: 0.7 }
+      ],
+      "Докторские": [
+        { id: "dok_1", name: "Докторская Повар Афсона (за кг 35000, выход 0.5)", price: 17500 },
+        { id: "dok_2", name: "Для салатов Б1 (за шт. 22200, выход 0.7)", price: 22200 },
+        { id: "dok_3", name: "Докторский Б1 (за кг 24100, выход 0.9)", price: 21690 },
+        { id: "dok_15", name: "Докторская Граф (за кг 30400, выход 0.9)", price: 27360 },
+        { id: "dok_5", name: "Докторская Повар Афсона (за кг 35000, выход 0.9)", price: 31500 },
+        { id: "dok_6", name: "Докторская Роял (выход 0.9)", price: 35460 },
+        { id: "dok_7", name: "Особая Докторская (за кг 73900, выход 0.5)", price: 36950 },
+        { id: "dok_8", name: "Элитная Атабеков (за кг 76700, выход 0.5)", price: 38350 },
+        { id: "dok_9", name: "Докторская Домик (за кг 41000, выход 0.9)", price: 36900 },
+        { id: "dok_10", name: "Атабеков Экстра 0.5 кг", price: 41000 },
+        { id: "dok_11", name: "Докторская по традиции (за кг 42200, выход 0.9)", price: 37980 },
+        { id: "dok_12", name: "Атабеков Особая (за кг 73900, выход 0.9)", price: 66510 },
+        { id: "dok_13", name: "Элитная Атабеков 0.9 кг", price: 69030 },
+        { id: "dok_14", name: "Атабеков Экстра 0.9 кг", price: 73800 }
+      ],
+      "Для завтрака": [
+        { id: "zav_1", name: "Для Завтрака Граф (за кг 27200, выход 0.5)", price: 13600 },
+        { id: "zav_2", name: "Для завтрака Афсона (за кг 31200, выход 0.5)", price: 15600 },
+        { id: "zav_3", name: "Для завтрака М (за кг 39300, выход 0.5)", price: 19650 },
+        { id: "zav_4", name: "Для Завтрака Граф (за кг 27200, выход 0.9)", price: 24480 },
+        { id: "zav_5", name: "Для завтрака Афсона (за кг 31200, выход 0.9)", price: 28080 },
+        { id: "zav_6", name: "Для завтрака М (за кг 39300, выход 0.9)", price: 35370 }
+      ],
+      "Сыры и тушёнка": [
+        { id: "syr_9", name: "Сыр Моцарелла (за кг 69600, выход 0.4)", price: 27840 },
+        { id: "syr_1", name: "Сыр Холланд (за кг 46300, выход 0.2)", price: 9260 },
+        { id: "syr_2", name: "Сыр Караван Вак", price: 24900 },
+        { id: "syr_3", name: "Сыр Караван", price: 48600 },
+        { id: "syr_4", name: "Тушёнка Атабеков", price: 51500 },
+        { id: "syr_5", name: "Сыр Фирменный", price: 55600 },
+        { id: "syr_6", name: "Сыр Сливичный", price: 57000 }
+      ],
+      "Деликатесы": [
+        { id: "dok_4", name: "Ветчина Атабеков (за кг 92400, выход 0.8)", price: 73920 },
+        { id: "del_1", name: "Ден Ночь (за кг 52200, выход 0.5)", price: 26100 },
+        { id: "del_2", name: "Рулет Мясной (за кг 66100, выход 0.5)", price: 33050 },
+        { id: "del_3", name: "Индейка Слиток Афсона (за кг 52200, выход 0.3)", price: 15660 },
+        { id: "del_4", name: "Курица с Зирой (за кг 62300, выход 0.6)", price: 37380 },
+        { id: "del_5", name: "Филе Индейки (за кг 70700, выход 0.8)", price: 56560 },
+        { id: "del_6", name: "Индейка Слиток Атабеков (за кг 82700, выход 0.5)", price: 82700, outputKg: 0.5 },
+        { id: "del_7", name: "Тил в/к", price: 160800 },
+        { id: "del_8", name: "Тил Слитка (за кг 188800, выход 0.7)", price: 132160 },
+        { id: "del_9", name: "Кази Афсона", price: 233700 },
+        { id: "del_10", name: "Той Тараш", price: 387600 },
+        { id: "del_11", name: "Кази Атабеков", price: 387600 },
+        { id: "del_13", name: "Золотой рулет (за кг, выход 0.8)", price: 70700 }
+      ]
+    };
+
+    const ALL_ITEMS = Object.entries(CATALOG).flatMap(([category, list]) =>
+      list.map((item) => ({
+        ...item,
+        category,
+        unitPrice: typeof item.outputKg === "number" && item.outputKg > 0
+          ? Math.round(item.price * item.outputKg)
+          : item.price
+      }))
+    );
+
+    const cart = {};
     const heroBox = document.getElementById("heroBox");
     const avatarVideo = document.getElementById("avatarVideo");
     const statusText = document.getElementById("statusText");
     const uzText = document.getElementById("uzText");
     const heardBox = document.getElementById("heardBox");
 
-    function playStep(index) {
+    function formatSum(n) {
+      return Number(n || 0).toLocaleString("ru-RU").replace(/,/g, " ");
+    }
+
+    function renderCart() {
+      const entries = Object.values(cart).filter((x) => x.qty > 0);
+      const countEl = document.getElementById("cartCount");
+      const totalEl = document.getElementById("cartTotal");
+      const itemsEl = document.getElementById("cartItems");
+
+      const totalQty = entries.reduce((s, x) => s + x.qty, 0);
+      const totalSum = entries.reduce((s, x) => s + x.qty * x.item.unitPrice, 0);
+
+      countEl.textContent = totalQty;
+      totalEl.textContent = formatSum(totalSum);
+
+      if (!entries.length) {
+        itemsEl.textContent = "Hali mahsulot tanlanmagan.";
+        return;
+      }
+
+      itemsEl.innerHTML = entries
+        .map((x) => `• ${x.item.name} × ${x.qty} = ${formatSum(x.qty * x.item.unitPrice)} so‘m`)
+        .join("<br>");
+    }
+
+    function clearCart() {
+      Object.keys(cart).forEach((k) => delete cart[k]);
+      renderCart();
+      uzText.textContent = "Savat tozalandi. Yangi buyurtma uchun mahsulot ayting.";
+    }
+
+    function playStep(index, updateCaption = true) {
       stopAll(false);
       const step = STEPS[index];
-      uzText.textContent = step.text;
-      heardBox.textContent = "";
+      if (updateCaption) uzText.textContent = step.text;
 
       avatarVideo.src = step.video;
       avatarVideo.muted = false;
@@ -194,12 +405,8 @@
       avatarVideo.onerror = () => {
         heroBox.classList.remove("speaking");
         statusText.textContent = "MP4 topilmadi";
-        heardBox.textContent = `Fayl yuklanmagan: ${step.video}`;
       };
-
-      avatarVideo.play().catch(() => {
-        statusText.textContent = "Ovozni bosing";
-      });
+      avatarVideo.play().catch(() => {});
     }
 
     function stopAll(clearStatus = true) {
@@ -210,34 +417,66 @@
       if (clearStatus) statusText.textContent = "To‘xtatildi";
     }
 
+    function addByQuery(rawQuery) {
+      const q = (rawQuery || "").toLowerCase().trim();
+      if (!q) return;
+
+      const qtyMatch = q.match(/(\d+)/);
+      const qty = qtyMatch ? Math.max(1, Math.min(20, parseInt(qtyMatch[1], 10))) : 1;
+
+      const found =
+        ALL_ITEMS.find((it) => it.name.toLowerCase().includes(q)) ||
+        ALL_ITEMS.find((it) => it.category.toLowerCase().includes(q)) ||
+        ALL_ITEMS.find((it) =>
+          q.split(/\s+/).some((word) => word.length > 2 && it.name.toLowerCase().includes(word))
+        );
+
+      if (!found) {
+        uzText.textContent = `“${rawQuery}” bo‘yicha mos mahsulot topilmadi. Boshqa nom yoki kategoriya ayting.`;
+        playStep(1, false);
+        return;
+      }
+
+      if (!cart[found.id]) cart[found.id] = { item: found, qty: 0 };
+      cart[found.id].qty += qty;
+      renderCart();
+
+      const totalSum = Object.values(cart).reduce((s, x) => s + x.qty * x.item.unitPrice, 0);
+      uzText.textContent =
+        `Qo‘shildi: ${found.name} (${qty} dona × ${formatSum(found.unitPrice)} so‘m).\n` +
+        `Jami buyurtma summasi: ${formatSum(totalSum)} so‘m.`;
+      playStep(2, false);
+    }
+
     function startListening() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        heardBox.textContent = "Brauzer ovozli kiritishni qo‘llamaydi.";
+        heardBox.textContent = "Brauzer ovozli tanishni qo‘llamaydi.";
         return;
       }
       const rec = new SpeechRec();
       rec.lang = "uz-UZ";
       rec.interimResults = false;
       statusText.textContent = "Eshitayapman...";
-      heardBox.textContent = "Gapiring...";
+      heardBox.textContent = "Mahsulot nomini ayting...";
 
-      rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
         heardBox.textContent = "Siz aytdingiz: " + transcript;
-        statusText.textContent = "Eshitildi";
+        statusText.textContent = "Robiya tayyor";
+        addByQuery(transcript);
       };
       rec.onerror = () => {
-        heardBox.textContent = "Mikrofon ruxsatini yoki ovozni tekshiring.";
+        heardBox.textContent = "Mikrofon ruxsatini tekshiring yoki tugmalardan foydalaning.";
         statusText.textContent = "Robiya tayyor";
       };
       rec.onend = () => {
-        if (statusText.textContent === "Eshitayapman...") {
-          statusText.textContent = "Robiya tayyor";
-        }
+        if (statusText.textContent === "Eshitayapman...") statusText.textContent = "Robiya tayyor";
       };
       rec.start();
     }
+
+    renderCart();
   </script>
 </body>
 </html>

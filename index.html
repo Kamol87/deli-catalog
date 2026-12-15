@@ -230,6 +230,15 @@
       color: #fff;
       font-size: 14px;
     }
+    .field input.input-error {
+      border-color: #ef4444;
+    }
+    .form-error {
+      color: #f87171;
+      font-size: 12px;
+      margin-bottom: 8px;
+      min-height: 16px;
+    }
     .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
     .btn-cancel {
       flex: 1;
@@ -337,6 +346,7 @@
         <label for="phoneInput">Номер телефона *</label>
         <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67" />
       </div>
+      <div class="form-error" id="formError"></div>
       <div id="orderPreview" style="font-size: 12px; color: #cbd5e1; max-height: 150px; overflow-y: auto; white-space: pre-line; background: #0f141d; padding: 8px; border-radius: 8px;"></div>
       <div class="modal-actions">
         <button class="btn-cancel" id="closeCheckoutBtn">Назад</button>
@@ -363,6 +373,7 @@
 
     const BOT_TOKEN = "7947644394:AAFLJeL7bAjiWk160cXwr6t-uz7TEgSQC9s";
     const ADMIN_CHAT_ID = "7055963131";
+    const SEND_TIMEOUT_MS = 12000;
 
     const CATALOG = {
       "Сосиски кг": [
@@ -501,15 +512,18 @@
     );
 
     function getUnitPrice(item) {
+      if (item.pricingMode === "fixed") {
+        return Math.round(Number(item.price) || 0);
+      }
       if (typeof item.boxQty === "number" && item.boxQty > 0) {
         return typeof item.boxPrice === "number" && item.boxPrice > 0
-          ? item.boxPrice
-          : item.price * item.boxQty;
+          ? Math.round(item.boxPrice)
+          : Math.round(item.price * item.boxQty);
       }
       if (typeof item.outputKg === "number" && item.outputKg > 0) {
         return Math.round(item.price * item.outputKg);
       }
-      return item.price;
+      return Math.round(Number(item.price) || 0);
     }
 
     function getUnitLabel(item) {
@@ -605,7 +619,7 @@
       } else if (typeof item.outputKg === "number" && item.outputKg > 0) {
         lightboxMeta.textContent = `${formatSum(item.price)} сум/кг · Выход: ${item.outputKg} кг · Сумма выхода: ${formatSum(unitPrice)} сум`;
       } else {
-        lightboxMeta.textContent = `${formatSum(item.price)} сум`;
+        lightboxMeta.textContent = `${formatSum(unitPrice)} сум`;
       }
       lightboxPromo.textContent = item.promo || "";
       lightboxPromo.style.display = item.promo ? "block" : "none";
@@ -691,7 +705,7 @@
         } else if (typeof item.outputKg === "number" && item.outputKg > 0) {
           price.textContent = `${formatSum(item.price)} сум/кг (выход ${item.outputKg} кг)`;
         } else {
-          price.textContent = `${formatSum(item.price)} сум`;
+          price.textContent = `${formatSum(unitPrice)} сум`;
         }
 
         const outputInfo = document.createElement("div");
@@ -761,6 +775,9 @@
 
     const checkoutModal = document.getElementById("checkoutModal");
     const orderPreview = document.getElementById("orderPreview");
+    const companyInput = document.getElementById("companyInput");
+    const phoneInput = document.getElementById("phoneInput");
+    const formError = document.getElementById("formError");
 
     function buildOrderPayload(company, phone) {
       const entries = Object.values(cart).filter((x) => x.qty > 0);
@@ -786,15 +803,51 @@
       return lines.join("\n");
     }
 
+    function refreshOrderPreview() {
+      const company = companyInput.value.trim() || "Точка";
+      const phone = phoneInput.value.trim() || "не указан";
+      orderPreview.textContent = buildOrderPayload(company, phone);
+    }
+
+    function validateCheckoutForm() {
+      const company = companyInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const digitsOnly = phone.replace(/\D/g, "");
+
+      companyInput.classList.remove("input-error");
+      phoneInput.classList.remove("input-error");
+      formError.textContent = "";
+
+      if (company.length < 2) {
+        companyInput.classList.add("input-error");
+        formError.textContent = "Укажите название фирмы или торговой точки (минимум 2 символа).";
+        companyInput.focus();
+        return null;
+      }
+
+      if (digitsOnly.length < 7 || digitsOnly.length > 15) {
+        phoneInput.classList.add("input-error");
+        formError.textContent = "Введите корректный номер телефона (от 7 до 15 цифр).";
+        phoneInput.focus();
+        return null;
+      }
+
+      return { company, phone };
+    }
+
+    companyInput.addEventListener("input", refreshOrderPreview);
+    phoneInput.addEventListener("input", refreshOrderPreview);
+
     document.getElementById("openCheckoutBtn").onclick = () => {
       const { totalCount } = getNetTotals();
       if (!totalCount) {
         alert("Выберите хотя бы один товар.");
         return;
       }
-      const company = document.getElementById("companyInput").value.trim() || "Точка";
-      const phone = document.getElementById("phoneInput").value.trim() || "не указан";
-      orderPreview.textContent = buildOrderPayload(company, phone);
+      formError.textContent = "";
+      companyInput.classList.remove("input-error");
+      phoneInput.classList.remove("input-error");
+      refreshOrderPreview();
       checkoutModal.classList.add("open");
     };
 
@@ -803,25 +856,35 @@
     };
 
     document.getElementById("confirmSendBtn").onclick = async () => {
-      const company = document.getElementById("companyInput").value.trim();
-      const phone = document.getElementById("phoneInput").value.trim();
-      if (!company || !phone) {
-        alert("Заполните название фирмы/точки и номер телефона.");
-        return;
-      }
+      const validData = validateCheckoutForm();
+      if (!validData) return;
+
+      const { company, phone } = validData;
       const sendBtn = document.getElementById("confirmSendBtn");
       sendBtn.disabled = true;
       sendBtn.textContent = "Отправка...";
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
+
       try {
         const text = buildOrderPayload(company, phone);
+        const params = new URLSearchParams({
+          chat_id: ADMIN_CHAT_ID,
+          text
+        });
+
         const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text })
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: params.toString(),
+          signal: controller.signal
         });
+
         const data = await res.json();
-        if (!data.ok) throw new Error(data.description || "Ошибка отправки");
+        if (!res.ok || !data.ok) {
+          throw new Error(data.description || `HTTP ${res.status}`);
+        }
 
         Object.keys(cart).forEach((k) => delete cart[k]);
         renderGrid();
@@ -829,8 +892,16 @@
         checkoutModal.classList.remove("open");
         alert("Заказ успешно отправлен!");
       } catch (err) {
-        alert("Ошибка: " + err.message);
+        let reason = err.message || "Ошибка сети";
+        if (err.name === "AbortError") {
+          reason = "Превышено время ожидания ответа от Telegram (12 сек).";
+        } else if (reason === "Failed to fetch") {
+          reason = "Не удалось соединиться с api.telegram.org. Проверьте доступ к Telegram или отправку через сервер/Apps Script.";
+        }
+        formError.textContent = reason;
+        alert("Ошибка: " + reason);
       } finally {
+        clearTimeout(timeoutId);
         sendBtn.disabled = false;
         sendBtn.textContent = "Отправить заказ";
       }
@@ -840,6 +911,6 @@
     renderGrid();
     updateSummary();
   </script>
+  <script src="robiya-chat.js"></script>
 </body>
 </html>
-<script src="robiya-chat.js"></script>

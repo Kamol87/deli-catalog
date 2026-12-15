@@ -371,8 +371,7 @@
       window.Telegram.WebApp.expand();
     }
 
-    const BOT_TOKEN = "7947644394:AAFLJeL7bAjiWk160cXwr6t-uz7TEgSQC9s";
-    const ADMIN_CHAT_ID = "7055963131";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtymNoMEmNz8iN412T2jmtL-0fkq_EF5ntwGefDVUmAWELBzMy26446AWdamQVmlRE/exec";
     const SEND_TIMEOUT_MS = 12000;
 
     const CATALOG = {
@@ -869,12 +868,9 @@
 
       try {
         const text = buildOrderPayload(company, phone);
-        const params = new URLSearchParams({
-          chat_id: ADMIN_CHAT_ID,
-          text
-        });
+        const params = new URLSearchParams({ text });
 
-        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
           body: params.toString(),
@@ -883,7 +879,7 @@
 
         const data = await res.json();
         if (!res.ok || !data.ok) {
-          throw new Error(data.description || `HTTP ${res.status}`);
+          throw new Error(data.error || `HTTP ${res.status}`);
         }
 
         Object.keys(cart).forEach((k) => delete cart[k]);
@@ -894,9 +890,9 @@
       } catch (err) {
         let reason = err.message || "Ошибка сети";
         if (err.name === "AbortError") {
-          reason = "Превышено время ожидания ответа от Telegram (12 сек).";
+          reason = "Превышено время ожидания ответа от сервера (12 сек).";
         } else if (reason === "Failed to fetch") {
-          reason = "Не удалось соединиться с api.telegram.org. Проверьте доступ к Telegram или отправку через сервер/Apps Script.";
+          reason = "Не удалось соединиться со скриптом отправки. Проверьте доступ к Google Apps Script и настройки развёртывания.";
         }
         formError.textContent = reason;
         alert("Ошибка: " + reason);

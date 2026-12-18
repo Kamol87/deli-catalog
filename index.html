@@ -155,6 +155,17 @@
       min-width: 20px;
       text-align: center;
     }
+    .qty-input {
+      width: 56px;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid #324059;
+      background: #0f141d;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
     .return-btn {
       margin-top: 6px;
       width: 100%;
@@ -217,11 +228,14 @@
       border: 1px solid #2c3950;
       border-radius: 15px;
       padding: 16px;
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .modal h2 { margin: 0 0 10px; font-size: 18px; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
-    .field input {
+    .field input,
+    .field select {
       width: 100%;
       padding: 9px 11px;
       border-radius: 8px;
@@ -230,8 +244,30 @@
       color: #fff;
       font-size: 14px;
     }
-    .field input.input-error {
+    .field input.input-error,
+    .field select.input-error {
       border-color: #ef4444;
+    }
+    .discount-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .discount-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid #324059;
+      background: #0f141d;
+      color: #e5e9f0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .discount-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+      font-weight: 700;
     }
     .form-error {
       color: #f87171;
@@ -339,12 +375,31 @@
     <div class="modal">
       <h2>Оформление заказа</h2>
       <div class="field">
+        <label for="regionSelect">Регион *</label>
+        <select id="regionSelect">
+          <option value="">— Выберите регион —</option>
+          <option value="Янгийул">Янгийул</option>
+          <option value="Туйтепа">Туйтепа</option>
+          <option value="Охангарон">Охангарон</option>
+          <option value="Олмалик">Олмалик</option>
+        </select>
+      </div>
+      <div class="field">
         <label for="companyInput">Название фирмы / точки *</label>
         <input type="text" id="companyInput" placeholder="Например: Маркет №3" />
       </div>
       <div class="field">
         <label for="phoneInput">Номер телефона *</label>
         <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67" />
+      </div>
+      <div class="field">
+        <label>Скидка</label>
+        <div class="discount-group" id="discountGroup">
+          <button type="button" class="discount-btn active" data-discount="0">Без скидки</button>
+          <button type="button" class="discount-btn" data-discount="5">5%</button>
+          <button type="button" class="discount-btn" data-discount="7">7%</button>
+          <button type="button" class="discount-btn" data-discount="10">10%</button>
+        </div>
       </div>
       <div class="form-error" id="formError"></div>
       <div id="orderPreview" style="font-size: 12px; color: #cbd5e1; max-height: 150px; overflow-y: auto; white-space: pre-line; background: #0f141d; padding: 8px; border-radius: 8px;"></div>
@@ -383,22 +438,20 @@
         { id: "skg_6", name: "Полосатый (за кг)", price: 44900, photo: "pol.jpg", promo: "Отлично идут на пробу 1–3 кг или рулоном 5 кг", returnable: true },
         { id: "skg_7", name: "Охотничьи ГАЗ Афсона (за кг, выход 0.7)", price: 38920, photo: "gazoxot.jpg", promo: "С копчёной ноткой — на пробу или рулон 5 кг", returnable: true },
         { id: "skg_8", name: "Охотничьи Афсона в/у (за кг выход 200 г)", price: 11120, photo: "oxafs.jpg", returnable: true },
-        { id: "skg_9", name: "Молочные Атабеков (за кг)", price: 71700, photo: "molat.jpg", promo: "Фирменные молочные — 1–3 кг на пробу или рулон 5 кг", returnable: true }
+        { id: "skg_9", name: "Молочные Атабеков (за кг)", price: 71700, photo: "molat.jpg", promo: "Фирменные молочные — 1–3 кг на пробу или рулон 5 кг", returnable: true },
+        { id: "kg_27", name: "Охотничий Атабеков 0.7 (за кг 94100, выход 0.7)", price: 94100, photo: "ataoxota.jpg", outputKg: 0.7, promo: "Топ-линейка — пикантный вкус для гостей и семьи", returnable: true }
       ],
       "Сосиски": [
-        { id: "sos_1", name: "Хот-Дог Кэнадискый", price: 11300, boxQty: 24, boxPrice: 271200, photo: "can.jpg", promo: "Коробка (24 шт.): для хот-догов, пекарни, стройки или школы", returnable: true },
         { id: "sos_2", name: "Охотничьи ТК (выход 150 г)", price: 11340, photo: "tkox.jpg", returnable: true },
         { id: "sos_3", name: "Чиккен", price: 14200, boxQty: 24, boxPrice: 340800, photo: "cik.jpg", promo: "Коробка (24 шт.): отлично для точки, пекарни или объекта", returnable: true },
         { id: "sos_4", name: "Атабеков Canada", price: 25100, boxQty: 24, boxPrice: 602400, photo: "can.jpg", promo: "Коробка (24 шт.): для хот-догов и общепита (не для дом. холодильника)", returnable: true },
         { id: "sos_5", name: "Hot Dog America", price: 25900, boxQty: 12, boxPrice: 310800, photo: "ame.jpg", promo: "Коробка (12 шт.): топ для хот-догов и закусочных", returnable: true },
-        { id: "sos_6", name: "Сыром Атабеков", price: 27800, boxQty: 24, boxPrice: 667200, photo: "cansir.jpg", promo: "Коробка (24 шт.) с сыром: для пекарни, хот-дога и стройки", returnable: true },
         { id: "sos_7", name: "Бир Зумда", price: 29400, boxQty: 12, boxPrice: 352800, photo: "bir.jpg", promo: "Коробка (12 шт.): насыщенный вкус для точки или школы", returnable: true },
         { id: "sos_8", name: "С Сыром", price: 18720, boxQty: 24, boxPrice: 449280, photo: "cansir.jpg", promo: "Коробка (24 шт.) с сыром: для хот-догов и горячих булочек", returnable: true },
         { id: "sos_9", name: "Для завтрака (за кг, выход 450 г)", price: 14625, photo: "dlya.jpg", returnable: true },
         { id: "sos_10", name: "Пиканто", price: 35300, boxQty: 12, boxPrice: 423600, photo: "pikant.jpg", promo: "Коробка (12 шт.): с остринкой для хот-догов и перекусов", returnable: true },
         { id: "sos_11", name: "Молочные Атабеков 0.5 кг", price: 35850, photo: "molat.jpg", returnable: true },
         { id: "sos_12", name: "Сарделька Рикко (выход 0.6)", price: 45720, photo: "sardat.jpg", returnable: true },
-        { id: "sos_13", name: "Сарделька 1.1 кг", price: 46750, photo: "sard.jpg", returnable: true },
         { id: "sos_14", name: "Венские Пирамида (за кг, выход 0.7)", price: 32970, photo: "pira.jpg", returnable: true },
         { id: "sos_15", name: "Молочные Атабеков (выход 0.7)", price: 50190, photo: "molat.jpg", returnable: true },
         { id: "sos_16", name: "Егерские Атабеков", price: 53340, photo: "ege.jpg", returnable: true },
@@ -448,32 +501,33 @@
         { id: "kg_23", name: "Сайёхат Атабеков (за кг 87700, выход 1.3)", price: 114010, photo: "sayoh.jpg", promo: "Самый топ — на праздничный стол и угостить гостей", returnable: true },
         { id: "kg_24", name: "Пукон Атабеков (за кг 97200, выход 1.2)", price: 116640, photo: "pukata.jpg", promo: "Топ-линейка — богатый вкус для особых случаев", returnable: true },
         { id: "kg_25", name: "Шедевр Атабеков 2.5 кг", price: 183000, photo: "shedata.jpg", promo: "Сочный, неповторимый — большой батон для семьи и гостей", returnable: true },
-        { id: "kg_26", name: "Атабеков 60 (за кг 85300, выход 1.2)", price: 85300, photo: "atabek60.jpg", outputKg: 1.2, promo: "Самый топ — на праздничный стол и каждый день", returnable: true },
-        { id: "kg_27", name: "Охотничий Атабеков 0.7 (за кг 94100, выход 0.7)", price: 94100, photo: "ataoxota.jpg", outputKg: 0.7, promo: "Топ-линейка — пикантный вкус для гостей и семьи", returnable: true }
+        { id: "kg_26", name: "Атабеков 60 (за кг 85300, выход 1.2)", price: 85300, photo: "atabek60.jpg", outputKg: 1.2, promo: "Самый топ — на праздничный стол и каждый день", returnable: true }
       ],
       "Докторские": [
-        { id: "dok_1", name: "Докторская Повар Афсона (за кг 35000, выход 0.5)", price: 17500, photo: "povar.jpg", promo: "Повар Афсона — удобно для салатов и закусок", returnable: true },
         { id: "dok_2", name: "Для салатов Б1 (за шт. 22200, выход 0.7)", price: 22200, photo: "salat.jpg", promo: "Идеально для салатов, гостей и всей семьи", returnable: true },
         { id: "dok_3", name: "Докторский Б1 (за кг 24100, выход 0.9)", price: 21690, photo: "dokb.jpg", returnable: true },
         { id: "dok_15", name: "Докторская Граф (за кг 30400, выход 0.9)", price: 27360, photo: "dgraf.jpg", promo: "Говяжий — желательно для салатов", returnable: true },
         { id: "dok_5", name: "Докторская Повар Афсона (за кг 35000, выход 0.9)", price: 31500, photo: "povar.jpg", promo: "Повар Афсона — для семьи и салатов", returnable: true },
         { id: "dok_6", name: "Докторская Роял (выход 0.9)", price: 35460, photo: "royal.jpg", returnable: true },
-        { id: "dok_7", name: "Особая Докторская (за кг 73900, выход 0.5)", price: 36950, photo: "osob.jpg", promo: "Соперник Андалуса — для салатов, гостей и всей семьи", returnable: true },
-        { id: "dok_8", name: "Элитная Атабеков (за кг 76700, выход 0.5)", price: 38350, photo: "elit.jpg", promo: "Топовая — особенная для праздничного стола и салатов", returnable: true },
         { id: "dok_9", name: "Докторская Домик (за кг 41000, выход 0.9)", price: 36900, photo: "dom.jpg", promo: "Вкусный, лёгкий и нежный вариант", returnable: true },
-        { id: "dok_10", name: "Атабеков Экстра 0.5 кг", price: 41000, photo: "ekst.jpg", promo: "Топовая — для праздничного стола и салатов", returnable: true },
         { id: "dok_11", name: "Докторская по традиции (за кг 42200, выход 0.9)", price: 37980, photo: "tradi.jpg", promo: "Вкусный, лёгкий и нежный вариант", returnable: true },
         { id: "dok_12", name: "Атабеков Особая (за кг 73900, выход 0.9)", price: 66510, photo: "osob.jpg", promo: "Соперник Андалуса — для салатов, гостей и всей семьи", returnable: true },
         { id: "dok_13", name: "Элитная Атабеков 0.9 кг", price: 69030, photo: "elit.jpg", promo: "Топовая — идеальна для праздничного стола и салатов", returnable: true },
         { id: "dok_14", name: "Атабеков Экстра 0.9 кг", price: 73800, photo: "ekst.jpg", promo: "Топовая — особенная для праздничного стола и салатов", returnable: true }
       ],
       "Для завтрака": [
-        { id: "zav_1", name: "Для Завтрака Граф (за кг 27200, выход 0.5)", price: 13600, photo: "zavgraf.jpg", promo: "Бюджетный вариант на завтрак", returnable: true },
-        { id: "zav_2", name: "Для завтрака Афсона (за кг 31200, выход 0.5)", price: 15600, photo: "zavafs.jpg", promo: "Средний класс — лучше Графа", returnable: true },
-        { id: "zav_3", name: "Для завтрака М (за кг 39300, выход 0.5)", price: 19650, photo: "zavm.jpg", promo: "Самый популярный на завтрак — не ошибёшься", returnable: true },
         { id: "zav_4", name: "Для Завтрака Граф (за кг 27200, выход 0.9)", price: 24480, photo: "zavgraf.jpg", promo: "Бюджетный вариант на завтрак (0.9 кг)", returnable: true },
         { id: "zav_5", name: "Для завтрака Афсона (за кг 31200, выход 0.9)", price: 28080, photo: "zavafs.jpg", promo: "Средний класс — лучше Графа (0.9 кг)", returnable: true },
         { id: "zav_6", name: "Для завтрака М (за кг 39300, выход 0.9)", price: 35370, photo: "zavm.jpg", promo: "Самый популярный на завтрак — не ошибёшься", returnable: true }
+      ],
+      "Мини 0.5": [
+        { id: "dok_1", name: "Докторская Повар Афсона (за кг 35000, выход 0.5)", price: 35000, outputKg: 0.5, photo: "povar.jpg", promo: "Повар Афсона — удобно для салатов и закусок", returnable: true },
+        { id: "dok_7", name: "Особая Докторская (за кг 73900, выход 0.5)", price: 73900, outputKg: 0.5, photo: "osob.jpg", promo: "Соперник Андалуса — для салатов, гостей и всей семьи", returnable: true },
+        { id: "dok_8", name: "Элитная Атабеков (за кг 76700, выход 0.5)", price: 76700, outputKg: 0.5, photo: "elit.jpg", promo: "Топовая — особенная для праздничного стола и салатов", returnable: true },
+        { id: "dok_10", name: "Атабеков Экстра 0.5 кг", price: 41000, photo: "ekst.jpg", promo: "Топовая — для праздничного стола и салатов", returnable: true },
+        { id: "zav_1", name: "Для Завтрака Граф (за кг 27200, выход 0.5)", price: 27200, outputKg: 0.5, photo: "zavgraf.jpg", promo: "Бюджетный вариант на завтрак", returnable: true },
+        { id: "zav_2", name: "Для завтрака Афсона (за кг 31200, выход 0.5)", price: 31200, outputKg: 0.5, photo: "zavafs.jpg", promo: "Средний класс — лучше Графа", returnable: true },
+        { id: "zav_3", name: "Для завтрака М (за кг 39300, выход 0.5)", price: 39300, outputKg: 0.5, photo: "zavm.jpg", promo: "Самый популярный на завтрак — не ошибёшься", returnable: true }
       ],
       "Сыры и тушёнка": [
         { id: "syr_9", name: "Сыр Моцарелла (за кг 69600, выход 0.4)", price: 27840, photo: "masarel.jpg", unitWeightKg: 0.4, pricingMode: "fixed", promo: "Новинка — лучше для салата и бутерброда", returnable: true },
@@ -492,6 +546,7 @@
         { id: "del_4", name: "Курица с Зирой (за кг 62300, выход 0.6)", price: 37380, photo: "zirali.jpg", promo: "Новинка — сочная курица с зирой", returnable: true },
         { id: "del_5", name: "Филе Индейки (за кг 70700, выход 0.8)", price: 56560, photo: "fileind.jpg", promo: "Для настоящих гурманов", returnable: true },
         { id: "del_6", name: "Индейка Слиток Атабеков (за кг 82700, выход 0.5)", price: 82700, photo: "sata.jpg", outputKg: 0.5, promo: "Изысканный деликатес", returnable: true },
+        { id: "del_14", name: "Арзон кази (за кг 233700, выход 0.5)", price: 233700, photo: "arzonqazi.jpg", outputKg: 0.5, promo: "Выход 0.5 кг — цена указана за кг и за выход 0.5", returnable: true },
         { id: "del_7", name: "Тил в/к", price: 160800, photo: "till.jpg", promo: "Гурманы поймут; не пробовал — не рискуй", returnable: true },
         { id: "del_8", name: "Тил Слитка (за кг 188800, выход 0.7)", price: 132160, photo: "tilslit.jpg", promo: "Единственный — по-особенному", returnable: true },
         { id: "del_9", name: "Кази Афсона", price: 233700, photo: "qaziafs.jpg", promo: "Так себе перспектива, можно попробовать", returnable: true },
@@ -504,6 +559,7 @@
     const categories = Object.keys(CATALOG);
     let activeCategory = categories[0];
     let searchQuery = "";
+    let selectedDiscount = 0;
     const cart = {};
 
     const ALL_ITEMS = Object.entries(CATALOG).flatMap(([category, list]) =>
@@ -523,6 +579,14 @@
         return Math.round(item.price * item.outputKg);
       }
       return Math.round(Number(item.price) || 0);
+    }
+
+    function getPiecePrice(item) {
+      if (typeof item.boxQty === "number" && item.boxQty > 0) {
+        const boxTotal = getUnitPrice(item);
+        return Math.round(boxTotal / item.boxQty);
+      }
+      return getUnitPrice(item);
     }
 
     function getUnitLabel(item) {
@@ -556,7 +620,9 @@
         const effectiveReturn = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
         netSum += qty * unitPrice - effectiveReturn * unitPrice;
       });
-      return { totalCount, netSum };
+      const discountSum = selectedDiscount > 0 ? Math.round(netSum * selectedDiscount / 100) : 0;
+      const finalSum = Math.max(0, netSum - discountSum);
+      return { totalCount, netSum, discountSum, finalSum };
     }
 
     function changeQty(item, delta) {
@@ -564,6 +630,17 @@
       const nextQty = entry.qty + delta;
       if (nextQty < 0) return;
       entry.qty = nextQty;
+      if (entry.returnedQty > entry.qty) {
+        entry.returnedQty = entry.qty;
+      }
+      renderGrid();
+      updateSummary();
+    }
+
+    function setExactQty(item, nextQty) {
+      const safeQty = Math.max(0, Math.floor(Number(nextQty) || 0));
+      const entry = ensureCartEntry(item);
+      entry.qty = safeQty;
       if (entry.returnedQty > entry.qty) {
         entry.returnedQty = entry.qty;
       }
@@ -587,9 +664,9 @@
     }
 
     function updateSummary() {
-      const { totalCount, netSum } = getNetTotals();
+      const { totalCount, finalSum } = getNetTotals();
       document.getElementById("totalCount").textContent = totalCount;
-      document.getElementById("totalSum").textContent = formatSum(netSum);
+      document.getElementById("totalSum").textContent = formatSum(finalSum);
     }
 
     const lightboxModal = document.getElementById("lightboxModal");
@@ -600,6 +677,7 @@
 
     function openLightbox(item) {
       const unitPrice = getUnitPrice(item);
+      const piecePrice = getPiecePrice(item);
       lightboxImgWrap.innerHTML = "";
       if (item.photo && item.photo.trim() !== "") {
         const img = document.createElement("img");
@@ -614,7 +692,7 @@
       }
       lightboxTitle.textContent = item.name;
       if (typeof item.boxQty === "number" && item.boxQty > 0) {
-        lightboxMeta.textContent = `В коробке: ${item.boxQty} шт. · Цена за коробку: ${formatSum(unitPrice)} сум`;
+        lightboxMeta.textContent = `В коробке: ${item.boxQty} шт. · За коробку: ${formatSum(unitPrice)} сум · За 1 шт.: ${formatSum(piecePrice)} сум`;
       } else if (typeof item.outputKg === "number" && item.outputKg > 0) {
         lightboxMeta.textContent = `${formatSum(item.price)} сум/кг · Выход: ${item.outputKg} кг · Сумма выхода: ${formatSum(unitPrice)} сум`;
       } else {
@@ -671,7 +749,9 @@
         const entry = cart[item.id] || { qty: 0, returnedQty: 0 };
         const canReturn = isReturnAllowed(item);
         const unitPrice = getUnitPrice(item);
+        const piecePrice = getPiecePrice(item);
         const isBox = typeof item.boxQty === "number" && item.boxQty > 0;
+        const allowManualQty = item.category === "Копчёные";
 
         const card = document.createElement("div");
         card.className = "card";
@@ -700,9 +780,9 @@
         const price = document.createElement("div");
         price.className = "price";
         if (isBox) {
-          price.textContent = `Коробка ${item.boxQty} шт.: ${formatSum(unitPrice)} сум`;
+          price.textContent = `Коробка ${item.boxQty} шт.: ${formatSum(unitPrice)} сум · 1 шт.: ${formatSum(piecePrice)} сум`;
         } else if (typeof item.outputKg === "number" && item.outputKg > 0) {
-          price.textContent = `${formatSum(item.price)} сум/кг (выход ${item.outputKg} кг)`;
+          price.textContent = `${formatSum(item.price)} сум/кг · выход ${item.outputKg} кг: ${formatSum(unitPrice)} сум`;
         } else {
           price.textContent = `${formatSum(unitPrice)} сум`;
         }
@@ -741,17 +821,36 @@
         minusBtn.disabled = entry.qty <= 0;
         minusBtn.onclick = () => changeQty(item, -1);
 
-        const qtySpan = document.createElement("span");
-        qtySpan.className = "qty";
-        qtySpan.textContent = entry.qty;
+        controls.appendChild(minusBtn);
+
+        if (allowManualQty) {
+          const qtyInput = document.createElement("input");
+          qtyInput.type = "number";
+          qtyInput.min = "0";
+          qtyInput.step = "1";
+          qtyInput.className = "qty-input";
+          qtyInput.value = entry.qty;
+          qtyInput.ariaLabel = `Количество для ${item.name}`;
+          qtyInput.onchange = () => setExactQty(item, qtyInput.value);
+          qtyInput.onkeydown = (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              setExactQty(item, qtyInput.value);
+            }
+          };
+          controls.appendChild(qtyInput);
+        } else {
+          const qtySpan = document.createElement("span");
+          qtySpan.className = "qty";
+          qtySpan.textContent = entry.qty;
+          controls.appendChild(qtySpan);
+        }
 
         const plusBtn = document.createElement("button");
         plusBtn.className = "btn";
         plusBtn.textContent = "+";
         plusBtn.onclick = () => changeQty(item, 1);
 
-        controls.appendChild(minusBtn);
-        controls.appendChild(qtySpan);
         controls.appendChild(plusBtn);
         card.appendChild(controls);
 
@@ -774,15 +873,28 @@
 
     const checkoutModal = document.getElementById("checkoutModal");
     const orderPreview = document.getElementById("orderPreview");
+    const regionSelect = document.getElementById("regionSelect");
     const companyInput = document.getElementById("companyInput");
     const phoneInput = document.getElementById("phoneInput");
     const formError = document.getElementById("formError");
+    const discountButtons = document.querySelectorAll("#discountGroup .discount-btn");
 
-    function buildOrderPayload(company, phone) {
+    discountButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedDiscount = Number(btn.dataset.discount) || 0;
+        discountButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateSummary();
+        refreshOrderPreview();
+      });
+    });
+
+    function buildOrderPayload(region, company, phone) {
       const entries = Object.values(cart).filter((x) => x.qty > 0);
-      const { totalCount, netSum } = getNetTotals();
+      const { totalCount, netSum, discountSum, finalSum } = getNetTotals();
       const lines = [
         "Заказ из каталога — Атабеков",
+        `Регион: ${region}`,
         `Фирма / точка: ${company}`,
         `Телефон: ${phone}`,
         "",
@@ -793,29 +905,48 @@
         const unitLabel = getUnitLabel(item);
         const effRet = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
         const lineSum = qty * unitPrice - effRet * unitPrice;
-        const boxNote = typeof item.boxQty === "number" && item.boxQty > 0 ? ` [кор. ${item.boxQty} шт.]` : "";
+        const boxNote = typeof item.boxQty === "number" && item.boxQty > 0 ? ` [кор. ${item.boxQty} шт., 1 шт. ${formatSum(getPiecePrice(item))} сум]` : "";
         lines.push(
           `${idx + 1}. ${item.name}${boxNote} — ${qty} ${unitLabel}.${effRet > 0 ? ` (возврат ${effRet} ${unitLabel}.)` : ""} = ${formatSum(lineSum)} сум`
         );
       });
-      lines.push("", `Позиций: ${totalCount}`, `Итого: ${formatSum(netSum)} сум`);
+      lines.push("", `Позиций: ${totalCount}`);
+      if (selectedDiscount > 0) {
+        lines.push(
+          `Сумма до скидки: ${formatSum(netSum)} сум`,
+          `Скидка (${selectedDiscount}%): -${formatSum(discountSum)} сум`,
+          `Итого к оплате: ${formatSum(finalSum)} сум`
+        );
+      } else {
+        lines.push(`Итого: ${formatSum(finalSum)} сум`);
+      }
       return lines.join("\n");
     }
 
     function refreshOrderPreview() {
+      const region = regionSelect.value.trim() || "не выбран";
       const company = companyInput.value.trim() || "Точка";
       const phone = phoneInput.value.trim() || "не указан";
-      orderPreview.textContent = buildOrderPayload(company, phone);
+      orderPreview.textContent = buildOrderPayload(region, company, phone);
     }
 
     function validateCheckoutForm() {
+      const region = regionSelect.value.trim();
       const company = companyInput.value.trim();
       const phone = phoneInput.value.trim();
       const digitsOnly = phone.replace(/\D/g, "");
 
+      regionSelect.classList.remove("input-error");
       companyInput.classList.remove("input-error");
       phoneInput.classList.remove("input-error");
       formError.textContent = "";
+
+      if (!region) {
+        regionSelect.classList.add("input-error");
+        formError.textContent = "Выберите регион.";
+        regionSelect.focus();
+        return null;
+      }
 
       if (company.length < 2) {
         companyInput.classList.add("input-error");
@@ -831,9 +962,10 @@
         return null;
       }
 
-      return { company, phone };
+      return { region, company, phone };
     }
 
+    regionSelect.addEventListener("change", refreshOrderPreview);
     companyInput.addEventListener("input", refreshOrderPreview);
     phoneInput.addEventListener("input", refreshOrderPreview);
 
@@ -844,6 +976,7 @@
         return;
       }
       formError.textContent = "";
+      regionSelect.classList.remove("input-error");
       companyInput.classList.remove("input-error");
       phoneInput.classList.remove("input-error");
       refreshOrderPreview();
@@ -858,7 +991,7 @@
       const validData = validateCheckoutForm();
       if (!validData) return;
 
-      const { company, phone } = validData;
+      const { region, company, phone } = validData;
       const sendBtn = document.getElementById("confirmSendBtn");
       sendBtn.disabled = true;
       sendBtn.textContent = "Отправка...";
@@ -867,7 +1000,7 @@
       const timeoutId = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
 
       try {
-        const text = buildOrderPayload(company, phone);
+        const text = buildOrderPayload(region, company, phone);
         const params = new URLSearchParams({ text });
 
         const res = await fetch(APPS_SCRIPT_URL, {
@@ -883,6 +1016,8 @@
         }
 
         Object.keys(cart).forEach((k) => delete cart[k]);
+        selectedDiscount = 0;
+        discountButtons.forEach((b) => b.classList.toggle("active", b.dataset.discount === "0"));
         renderGrid();
         updateSummary();
         checkoutModal.classList.remove("open");

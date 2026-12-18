@@ -234,6 +234,30 @@
     .modal h2 { margin: 0 0 10px; font-size: 18px; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .manager-status {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+    .manager-status.unlocked {
+      color: #34d399;
+      font-weight: 600;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
     .field input,
     .field select {
       width: 100%;
@@ -268,6 +292,11 @@
       border-color: #2563eb;
       color: #fff;
       font-weight: 700;
+    }
+    .pin-note {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 5px;
     }
     .form-error {
       color: #f87171;
@@ -393,19 +422,39 @@
         <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67" />
       </div>
       <div class="field">
-        <label>Скидка</label>
+        <div class="field-row">
+          <label style="margin:0;">Скидка менеджера (без Манзур)</label>
+          <span class="manager-status" id="managerStatus">PIN закрыт</span>
+          <button type="button" class="link-btn" id="lockManagerBtn" style="display:none;">Заблокировать</button>
+        </div>
         <div class="discount-group" id="discountGroup">
-          <button type="button" class="discount-btn active" data-discount="0">Без скидки</button>
+          <button type="button" class="discount-btn active" data-discount="0">0%</button>
           <button type="button" class="discount-btn" data-discount="5">5%</button>
           <button type="button" class="discount-btn" data-discount="7">7%</button>
           <button type="button" class="discount-btn" data-discount="10">10%</button>
         </div>
+        <div class="pin-note">Скидки 5%, 7% и 10% открываются по PIN-коду менеджера и не применяются к позициям «Манзур».</div>
       </div>
       <div class="form-error" id="formError"></div>
       <div id="orderPreview" style="font-size: 12px; color: #cbd5e1; max-height: 150px; overflow-y: auto; white-space: pre-line; background: #0f141d; padding: 8px; border-radius: 8px;"></div>
       <div class="modal-actions">
         <button class="btn-cancel" id="closeCheckoutBtn">Назад</button>
         <button class="btn-send" id="confirmSendBtn">Отправить заказ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal" style="max-width:340px;">
+      <h2>PIN-код менеджера</h2>
+      <div class="field">
+        <label for="pinInput">Введите PIN для выбора скидки</label>
+        <input type="password" id="pinInput" inputmode="numeric" maxlength="10" placeholder="••••" />
+      </div>
+      <div class="form-error" id="pinError"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closePinBtn">Отмена</button>
+        <button class="btn-send" id="confirmPinBtn">Открыть</button>
       </div>
     </div>
   </div>
@@ -428,6 +477,7 @@
 
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz728AQdSvoeN-kLXRZQxreknoIdQPpJqc8IHU5GcqFRhn482H2elb2sZTQ5v2P0rI-/exec";
     const SEND_TIMEOUT_MS = 12000;
+    const MANAGER_PIN = "2026";
 
     const CATALOG = {
       "Сосиски кг": [
@@ -560,11 +610,17 @@
     let activeCategory = categories[0];
     let searchQuery = "";
     let selectedDiscount = 0;
+    let managerUnlocked = false;
+    let pendingDiscount = 0;
     const cart = {};
 
     const ALL_ITEMS = Object.entries(CATALOG).flatMap(([category, list]) =>
       list.map((item) => ({ ...item, category }))
     );
+
+    function isManzur(item) {
+      return String(item.name || "").toLowerCase().includes("манзур");
+    }
 
     function getUnitPrice(item) {
       if (item.pricingMode === "fixed") {
@@ -613,16 +669,27 @@
 
     function getNetTotals() {
       let totalCount = 0;
-      let netSum = 0;
+      let eligibleSum = 0;
+      let excludedSum = 0;
+
       Object.values(cart).forEach(({ item, qty, returnedQty }) => {
         totalCount += qty;
         const unitPrice = getUnitPrice(item);
         const effectiveReturn = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
-        netSum += qty * unitPrice - effectiveReturn * unitPrice;
+        const lineSum = qty * unitPrice - effectiveReturn * unitPrice;
+        if (isManzur(item)) {
+          excludedSum += lineSum;
+        } else {
+          eligibleSum += lineSum;
+        }
       });
-      const discountSum = selectedDiscount > 0 ? Math.round(netSum * selectedDiscount / 100) : 0;
+
+      const netSum = eligibleSum + excludedSum;
+      const activePct = managerUnlocked ? selectedDiscount : 0;
+      const discountSum = activePct > 0 ? Math.round(eligibleSum * activePct / 100) : 0;
       const finalSum = Math.max(0, netSum - discountSum);
-      return { totalCount, netSum, discountSum, finalSum };
+
+      return { totalCount, netSum, eligibleSum, excludedSum, activePct, discountSum, finalSum };
     }
 
     function changeQty(item, delta) {
@@ -710,7 +777,10 @@
     lightboxModal.onclick = closeLightbox;
     document.getElementById("closeLightboxBtn").onclick = closeLightbox;
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeLightbox();
+      if (e.key === "Escape") {
+        closeLightbox();
+        pinModal.classList.remove("open");
+      }
     });
 
     function renderTabs() {
@@ -872,6 +942,11 @@
     });
 
     const checkoutModal = document.getElementById("checkoutModal");
+    const pinModal = document.getElementById("pinModal");
+    const pinInput = document.getElementById("pinInput");
+    const pinError = document.getElementById("pinError");
+    const managerStatus = document.getElementById("managerStatus");
+    const lockManagerBtn = document.getElementById("lockManagerBtn");
     const orderPreview = document.getElementById("orderPreview");
     const regionSelect = document.getElementById("regionSelect");
     const companyInput = document.getElementById("companyInput");
@@ -879,19 +954,80 @@
     const formError = document.getElementById("formError");
     const discountButtons = document.querySelectorAll("#discountGroup .discount-btn");
 
+    function syncDiscountUI() {
+      const activePct = managerUnlocked ? selectedDiscount : 0;
+      discountButtons.forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.discount) === activePct);
+      });
+      managerStatus.textContent = managerUnlocked ? "PIN открыт" : "PIN закрыт";
+      managerStatus.classList.toggle("unlocked", managerUnlocked);
+      lockManagerBtn.style.display = managerUnlocked ? "inline" : "none";
+    }
+
     discountButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        selectedDiscount = Number(btn.dataset.discount) || 0;
-        discountButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+        const pct = Number(btn.dataset.discount) || 0;
+        if (pct === 0) {
+          selectedDiscount = 0;
+          syncDiscountUI();
+          updateSummary();
+          refreshOrderPreview();
+          return;
+        }
+        if (!managerUnlocked) {
+          pendingDiscount = pct;
+          pinInput.value = "";
+          pinError.textContent = "";
+          pinModal.classList.add("open");
+          pinInput.focus();
+          return;
+        }
+        selectedDiscount = pct;
+        syncDiscountUI();
         updateSummary();
         refreshOrderPreview();
       });
     });
 
+    lockManagerBtn.addEventListener("click", () => {
+      managerUnlocked = false;
+      selectedDiscount = 0;
+      pendingDiscount = 0;
+      syncDiscountUI();
+      updateSummary();
+      refreshOrderPreview();
+    });
+
+    document.getElementById("closePinBtn").addEventListener("click", () => {
+      pendingDiscount = 0;
+      pinModal.classList.remove("open");
+    });
+
+    document.getElementById("confirmPinBtn").addEventListener("click", () => {
+      if (pinInput.value.trim() !== MANAGER_PIN) {
+        pinError.textContent = "Неверный PIN-код.";
+        pinInput.focus();
+        return;
+      }
+      managerUnlocked = true;
+      selectedDiscount = pendingDiscount || 5;
+      pendingDiscount = 0;
+      pinModal.classList.remove("open");
+      syncDiscountUI();
+      updateSummary();
+      refreshOrderPreview();
+    });
+
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("confirmPinBtn").click();
+      }
+    });
+
     function buildOrderPayload(region, company, phone) {
       const entries = Object.values(cart).filter((x) => x.qty > 0);
-      const { totalCount, netSum, discountSum, finalSum } = getNetTotals();
+      const { totalCount, netSum, excludedSum, activePct, discountSum, finalSum } = getNetTotals();
       const lines = [
         "Заказ из каталога — Атабеков",
         `Регион: ${region}`,
@@ -906,17 +1042,21 @@
         const effRet = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
         const lineSum = qty * unitPrice - effRet * unitPrice;
         const boxNote = typeof item.boxQty === "number" && item.boxQty > 0 ? ` [кор. ${item.boxQty} шт., 1 шт. ${formatSum(getPiecePrice(item))} сум]` : "";
+        const manzurNote = isManzur(item) ? " (без скидки)" : "";
         lines.push(
-          `${idx + 1}. ${item.name}${boxNote} — ${qty} ${unitLabel}.${effRet > 0 ? ` (возврат ${effRet} ${unitLabel}.)` : ""} = ${formatSum(lineSum)} сум`
+          `${idx + 1}. ${item.name}${boxNote}${manzurNote} — ${qty} ${unitLabel}.${effRet > 0 ? ` (возврат ${effRet} ${unitLabel}.)` : ""} = ${formatSum(lineSum)} сум`
         );
       });
       lines.push("", `Позиций: ${totalCount}`);
-      if (selectedDiscount > 0) {
+      if (activePct > 0) {
         lines.push(
           `Сумма до скидки: ${formatSum(netSum)} сум`,
-          `Скидка (${selectedDiscount}%): -${formatSum(discountSum)} сум`,
-          `Итого к оплате: ${formatSum(finalSum)} сум`
+          `Скидка менеджера (${activePct}%, без Манзур): -${formatSum(discountSum)} сум`
         );
+        if (excludedSum > 0) {
+          lines.push(`В т.ч. Манзур без скидки: ${formatSum(excludedSum)} сум`);
+        }
+        lines.push(`Итого к оплате: ${formatSum(finalSum)} сум`);
       } else {
         lines.push(`Итого: ${formatSum(finalSum)} сум`);
       }
@@ -979,6 +1119,7 @@
       regionSelect.classList.remove("input-error");
       companyInput.classList.remove("input-error");
       phoneInput.classList.remove("input-error");
+      syncDiscountUI();
       refreshOrderPreview();
       checkoutModal.classList.add("open");
     };
@@ -1017,7 +1158,8 @@
 
         Object.keys(cart).forEach((k) => delete cart[k]);
         selectedDiscount = 0;
-        discountButtons.forEach((b) => b.classList.toggle("active", b.dataset.discount === "0"));
+        managerUnlocked = false;
+        syncDiscountUI();
         renderGrid();
         updateSummary();
         checkoutModal.classList.remove("open");
@@ -1038,6 +1180,7 @@
       }
     };
 
+    syncDiscountUI();
     renderTabs();
     renderGrid();
     updateSummary();

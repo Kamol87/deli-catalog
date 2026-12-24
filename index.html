@@ -21,10 +21,17 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    h1 {
-      font-size: 19px;
-      margin: 0;
-      line-height: 1.25;
+    h1 { font-size: 18px; margin: 0; line-height: 1.25; }
+    .shift-btn {
+      border: 1px solid #3b82f6;
+      background: rgba(37, 99, 235, 0.18);
+      color: #93c5fd;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
     .search-input {
       width: 100%;
@@ -90,29 +97,10 @@
       margin-bottom: 8px;
       cursor: zoom-in;
     }
-    .photo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .title {
-      font-size: 13.5px;
-      font-weight: 600;
-      line-height: 1.3;
-      margin-bottom: 4px;
-    }
-    .price {
-      font-size: 12.5px;
-      color: #60a5fa;
-      margin-bottom: 4px;
-    }
-    .output-info {
-      font-size: 12px;
-      color: #34d399;
-      margin-bottom: 6px;
-      line-height: 1.3;
-    }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .title { font-size: 13.5px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+    .price { font-size: 12px; color: #60a5fa; margin-bottom: 4px; }
+    .output-info { font-size: 12px; color: #34d399; margin-bottom: 6px; line-height: 1.3; }
     .promo-badge {
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.45);
@@ -124,39 +112,26 @@
       line-height: 1.3;
       margin-bottom: 7px;
     }
-    .no-return-note {
-      font-size: 11px;
-      color: #fbbf24;
-      margin-bottom: 6px;
-    }
+    .no-return-note { font-size: 11px; color: #fbbf24; margin-bottom: 6px; }
     .controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
     }
     .btn {
       border: none;
       border-radius: 8px;
-      padding: 7px 11px;
+      padding: 7px 10px;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       background: #273246;
       color: #fff;
     }
-    .btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-    .qty {
-      font-size: 14px;
-      font-weight: 700;
-      min-width: 20px;
-      text-align: center;
-    }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .qty-input {
-      width: 56px;
+      width: 54px;
       padding: 6px 4px;
       border-radius: 8px;
       border: 1px solid #324059;
@@ -165,6 +140,17 @@
       font-size: 13.5px;
       font-weight: 700;
       text-align: center;
+    }
+    .custom-btn {
+      border: 1px solid #3b82f6;
+      background: #172554;
+      color: #bfdbfe;
+      border-radius: 8px;
+      padding: 6px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
     .return-btn {
       margin-top: 6px;
@@ -177,15 +163,10 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .return-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
+    .return-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .bottom-bar {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      left: 0; right: 0; bottom: 0;
       background: #121722;
       border-top: 1px solid #263146;
       padding: 10px 14px;
@@ -195,10 +176,7 @@
       gap: 10px;
       z-index: 20;
     }
-    .summary {
-      font-size: 13px;
-      line-height: 1.35;
-    }
+    .summary { font-size: 13px; line-height: 1.35; }
     .checkout-btn {
       background: #16a34a;
       color: #fff;
@@ -209,7 +187,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -223,7 +200,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       background: #161c27;
       border: 1px solid #2c3950;
       border-radius: 15px;
@@ -234,150 +211,48 @@
     .modal h2 { margin: 0 0 10px; font-size: 18px; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
-    .field-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
+    .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .manager-status { font-size: 11.5px; color: #94a3b8; }
+    .manager-status.unlocked { color: #34d399; font-weight: 600; }
+    .link-btn { background: none; border: none; color: #60a5fa; font-size: 11.5px; cursor: pointer; padding: 0; text-decoration: underline; }
+    .field input, .field select {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid #324059; background: #0f141d; color: #fff; font-size: 14px;
     }
-    .manager-status {
-      font-size: 11.5px;
-      color: #94a3b8;
-    }
-    .manager-status.unlocked {
-      color: #34d399;
-      font-weight: 600;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      color: #60a5fa;
-      font-size: 11.5px;
-      cursor: pointer;
-      padding: 0;
-      text-decoration: underline;
-    }
-    .field input,
-    .field select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid #324059;
-      background: #0f141d;
-      color: #fff;
-      font-size: 14px;
-    }
-    .field input.input-error,
-    .field select.input-error {
-      border-color: #ef4444;
-    }
-    .discount-group {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
+    .field input.input-error, .field select.input-error { border-color: #ef4444; }
+    .discount-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .discount-btn {
-      padding: 8px 6px;
-      border-radius: 8px;
-      border: 1px solid #324059;
-      background: #0f141d;
-      color: #e5e9f0;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 8px 6px; border-radius: 8px; border: 1px solid #324059;
+      background: #0f141d; color: #e5e9f0; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .discount-btn.active {
-      background: #2563eb;
-      border-color: #2563eb;
-      color: #fff;
-      font-weight: 700;
-    }
-    .pin-note {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 5px;
-    }
-    .form-error {
-      color: #f87171;
-      font-size: 12px;
-      margin-bottom: 8px;
-      min-height: 16px;
-    }
+    .discount-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 700; }
+    .pin-note { font-size: 11px; color: #94a3b8; margin-top: 5px; }
+    .form-error { color: #f87171; font-size: 12px; margin-bottom: 8px; min-height: 16px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .btn-cancel {
-      flex: 1;
-      background: #273246;
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      padding: 10px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn-send {
-      flex: 2;
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      padding: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .btn-cancel { flex: 1; background: #273246; color: #fff; border: none; border-radius: 9px; padding: 10px; font-size: 14px; cursor: pointer; }
+    .btn-send { flex: 2; background: #16a34a; color: #fff; border: none; border-radius: 9px; padding: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stat-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #283449; font-size: 13.5px; }
+    .stat-row strong.accent { color: #34d399; }
     .lightbox-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 85;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 85;
     }
     .lightbox-backdrop.open { display: flex; }
     .lightbox-card {
-      width: 100%;
-      max-width: 460px;
-      background: #161c27;
-      border: 1px solid #324059;
-      border-radius: 14px;
-      padding: 12px;
-      position: relative;
+      width: 100%; max-width: 460px; background: #161c27; border: 1px solid #324059;
+      border-radius: 14px; padding: 12px; position: relative;
     }
     .lightbox-close {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(15, 20, 29, 0.9);
-      color: #fff;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
+      position: absolute; top: 10px; right: 10px; width: 34px; height: 34px;
+      border-radius: 999px; border: none; background: rgba(15, 20, 29, 0.9);
+      color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
     }
     .lightbox-img-wrap {
-      width: 100%;
-      max-height: 62vh;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #0f141d;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
+      width: 100%; max-height: 62vh; border-radius: 10px; overflow: hidden;
+      background: #0f141d; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
     }
-    .lightbox-img-wrap img {
-      max-width: 100%;
-      max-height: 62vh;
-      object-fit: contain;
-      display: block;
-    }
+    .lightbox-img-wrap img { max-width: 100%; max-height: 62vh; object-fit: contain; display: block; }
     .lightbox-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
     .lightbox-meta { font-size: 13px; color: #93c5fd; margin-bottom: 6px; }
     .lightbox-promo { font-size: 12px; color: #fcd34d; font-weight: 600; }
@@ -386,6 +261,7 @@
 <body>
   <div class="header-row">
     <h1>Каталог заказов — Атабеков</h1>
+    <button type="button" class="shift-btn" id="openShiftBtn">Итог смены / ЗП</button>
   </div>
 
   <input type="search" class="search-input" id="searchInput" placeholder="Поиск по всем товарам каталога..." />
@@ -400,6 +276,27 @@
     <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
   </div>
 
+  <!-- Модалка Итога смены и ЗП -->
+  <div class="modal-backdrop" id="shiftModal">
+    <div class="modal">
+      <h2>Итог смены и ЗП (бухгалтерия)</h2>
+      <div class="stat-row"><span>Заказов пробито сегодня:</span><strong id="repOrderCount">0</strong></div>
+      <div class="stat-row"><span>Продажи за день:</span><strong id="repDaySales">0 сум</strong></div>
+      <div class="stat-row"><span>Возвраты за день:</span><strong id="repDayReturns" style="color:#f87171;">0 сум</strong></div>
+      <div class="stat-row"><span>Чистая выручка за смену:</span><strong id="repDayNet" class="accent">0 сум</strong></div>
+      <div class="stat-row"><span>Чистая выручка за месяц:</span><strong id="repMonthNet">0 сум</strong></div>
+      <div class="stat-row"><span>Фикс + дорожные:</span><strong>3 300 000 сум</strong></div>
+      <div class="stat-row"><span>Бонус 3% от выручки месяца:</span><strong id="repBonus">0 сум</strong></div>
+      <div class="stat-row"><span>Зарплата к текущему дню:</span><strong id="repSalary" class="accent">3 300 000 сум</strong></div>
+      <div class="form-error" id="shiftError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="closeShiftBtn">Закрыть</button>
+        <button type="button" class="btn-send" id="sendShiftReportBtn">Отправить отчёт смены</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка оформления заказа -->
   <div class="modal-backdrop" id="checkoutModal">
     <div class="modal">
       <h2>Оформление заказа</h2>
@@ -444,6 +341,7 @@
     </div>
   </div>
 
+  <!-- Модалка PIN -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal" style="max-width:340px;">
       <h2>PIN-код менеджера</h2>
@@ -459,6 +357,7 @@
     </div>
   </div>
 
+  <!-- Лайтбокс фото -->
   <div class="lightbox-backdrop" id="lightboxModal">
     <div class="lightbox-card" onclick="event.stopPropagation()">
       <button class="lightbox-close" id="closeLightboxBtn" aria-label="Закрыть">×</button>
@@ -478,6 +377,11 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz728AQdSvoeN-kLXRZQxreknoIdQPpJqc8IHU5GcqFRhn482H2elb2sZTQ5v2P0rI-/exec";
     const SEND_TIMEOUT_MS = 12000;
     const MANAGER_PIN = "2026";
+
+    const FIXED_SALARY = 3000000;
+    const ROAD_ALLOWANCE = 300000;
+    const COMMISSION_RATE = 0.03;
+    const LEDGER_STORAGE_KEY = "atabekov_shift_ledger_v1";
 
     const CATALOG = {
       "Сосиски кг": [
@@ -613,6 +517,7 @@
     let managerUnlocked = false;
     let pendingDiscount = 0;
     const cart = {};
+    let ledger = JSON.parse(localStorage.getItem(LEDGER_STORAGE_KEY) || "[]");
 
     const ALL_ITEMS = Object.entries(CATALOG).flatMap(([category, list]) =>
       list.map((item) => ({ ...item, category }))
@@ -621,85 +526,140 @@
     function isManzur(item) {
       return String(item.name || "").toLowerCase().includes("манзур");
     }
-
     function getUnitPrice(item) {
-      if (item.pricingMode === "fixed") {
-        return Math.round(Number(item.price) || 0);
-      }
+      if (item.pricingMode === "fixed") return Math.round(Number(item.price) || 0);
       if (typeof item.boxQty === "number" && item.boxQty > 0) {
-        return typeof item.boxPrice === "number" && item.boxPrice > 0
-          ? Math.round(item.boxPrice)
-          : Math.round(item.price * item.boxQty);
+        return typeof item.boxPrice === "number" && item.boxPrice > 0 ? Math.round(item.boxPrice) : Math.round(item.price * item.boxQty);
       }
-      if (typeof item.outputKg === "number" && item.outputKg > 0) {
-        return Math.round(item.price * item.outputKg);
-      }
+      if (typeof item.outputKg === "number" && item.outputKg > 0) return Math.round(item.price * item.outputKg);
       return Math.round(Number(item.price) || 0);
     }
-
     function getPiecePrice(item) {
-      if (typeof item.boxQty === "number" && item.boxQty > 0) {
-        const boxTotal = getUnitPrice(item);
-        return Math.round(boxTotal / item.boxQty);
-      }
+      if (typeof item.boxQty === "number" && item.boxQty > 0) return Math.round(getUnitPrice(item) / item.boxQty);
       return getUnitPrice(item);
     }
-
     function getUnitLabel(item) {
       return typeof item.boxQty === "number" && item.boxQty > 0 ? "кор." : "шт.";
     }
-
     function isReturnAllowed(item) {
       if (item.returnable === false) return false;
       const lowerName = item.name.toLowerCase();
-      if (lowerName.includes("манзур") || lowerName.includes("нарез")) return false;
-      return true;
+      return !(lowerName.includes("манзур") || lowerName.includes("нарез"));
     }
-
     function formatSum(num) {
-      return Number(num || 0).toLocaleString("ru-RU").replace(/,/g, " ");
+      return Math.round(Number(num || 0)).toLocaleString("ru-RU").replace(/,/g, " ");
     }
-
     function ensureCartEntry(item) {
-      if (!cart[item.id]) {
-        cart[item.id] = { item, qty: 0, returnedQty: 0 };
-      }
+      if (!cart[item.id]) cart[item.id] = { item, qty: 0, returnedQty: 0 };
       return cart[item.id];
     }
 
     function getNetTotals() {
-      let totalCount = 0;
-      let eligibleSum = 0;
-      let excludedSum = 0;
-
+      let totalCount = 0, eligibleSum = 0, excludedSum = 0;
       Object.values(cart).forEach(({ item, qty, returnedQty }) => {
         totalCount += qty;
         const unitPrice = getUnitPrice(item);
-        const effectiveReturn = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
-        const lineSum = qty * unitPrice - effectiveReturn * unitPrice;
-        if (isManzur(item)) {
-          excludedSum += lineSum;
-        } else {
-          eligibleSum += lineSum;
-        }
+        const effRet = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
+        const lineSum = qty * unitPrice - effRet * unitPrice;
+        if (isManzur(item)) excludedSum += lineSum;
+        else eligibleSum += lineSum;
       });
-
       const netSum = eligibleSum + excludedSum;
       const activePct = managerUnlocked ? selectedDiscount : 0;
       const discountSum = activePct > 0 ? Math.round(eligibleSum * activePct / 100) : 0;
       const finalSum = Math.max(0, netSum - discountSum);
-
       return { totalCount, netSum, eligibleSum, excludedSum, activePct, discountSum, finalSum };
     }
+
+    function saveLedgerEntry(entry) {
+      ledger.unshift(entry);
+      localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(ledger.slice(0, 500)));
+    }
+
+    function calcAccounting() {
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      const month = now.toISOString().slice(0, 7);
+
+      let orderCount = 0, daySales = 0, dayReturns = 0, monthSales = 0, monthReturns = 0;
+      for (const e of ledger) {
+        if (e.month === month) {
+          monthSales += Number(e.salesSum || 0);
+          monthReturns += Number(e.returnSum || 0);
+        }
+        if (e.date === today) {
+          orderCount += 1;
+          daySales += Number(e.salesSum || 0);
+          dayReturns += Number(e.returnSum || 0);
+        }
+      }
+      const dayNet = daySales - dayReturns;
+      const monthNet = monthSales - monthReturns;
+      const bonus = Math.max(0, monthNet) * COMMISSION_RATE;
+      const salary = FIXED_SALARY + ROAD_ALLOWANCE + bonus;
+      return { today, month, orderCount, daySales, dayReturns, dayNet, monthNet, bonus, salary };
+    }
+
+    function openShiftModal() {
+      const s = calcAccounting();
+      document.getElementById("repOrderCount").textContent = s.orderCount;
+      document.getElementById("repDaySales").textContent = formatSum(s.daySales) + " сум";
+      document.getElementById("repDayReturns").textContent = formatSum(s.dayReturns) + " сум";
+      document.getElementById("repDayNet").textContent = formatSum(s.dayNet) + " сум";
+      document.getElementById("repMonthNet").textContent = formatSum(s.monthNet) + " сум";
+      document.getElementById("repBonus").textContent = formatSum(s.bonus) + " сум";
+      document.getElementById("repSalary").textContent = formatSum(s.salary) + " сум";
+      document.getElementById("shiftError").textContent = "";
+      document.getElementById("shiftModal").classList.add("open");
+    }
+
+    function buildShiftReportText() {
+      const s = calcAccounting();
+      return [
+        `📊 ИТОГ СМЕНЫ (${s.today})`,
+        `Заказов пробито: ${s.orderCount}`,
+        `Продажи за день: ${formatSum(s.daySales)} сум`,
+        `Возвраты за день: ${formatSum(s.dayReturns)} сум`,
+        `Чистая выручка смены: ${formatSum(s.dayNet)} сум`,
+        `——————————`,
+        `Выручка за месяц: ${formatSum(s.monthNet)} сум`,
+        `Бонус 3%: ${formatSum(s.bonus)} сум`,
+        `ЗП (3м + 300к + 3%): ${formatSum(s.salary)} сум`
+      ].join("\n");
+    }
+
+    document.getElementById("openShiftBtn").onclick = openShiftModal;
+    document.getElementById("closeShiftBtn").onclick = () => document.getElementById("shiftModal").classList.remove("open");
+
+    document.getElementById("sendShiftReportBtn").onclick = async () => {
+      const btn = document.getElementById("sendShiftReportBtn");
+      btn.disabled = true;
+      btn.textContent = "Отправка...";
+      document.getElementById("shiftError").textContent = "";
+      try {
+        const params = new URLSearchParams({ text: buildShiftReportText(), type: "shift_report" });
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: params.toString()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        alert("Отчёт смены и ЗП отправлен!");
+      } catch (err) {
+        document.getElementById("shiftError").textContent = err.message || "Ошибка отправки";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Отправить отчёт смены";
+      }
+    };
 
     function changeQty(item, delta) {
       const entry = ensureCartEntry(item);
       const nextQty = entry.qty + delta;
       if (nextQty < 0) return;
       entry.qty = nextQty;
-      if (entry.returnedQty > entry.qty) {
-        entry.returnedQty = entry.qty;
-      }
+      if (entry.returnedQty > entry.qty) entry.returnedQty = entry.qty;
       renderGrid();
       updateSummary();
     }
@@ -708,11 +668,21 @@
       const safeQty = Math.max(0, Math.floor(Number(nextQty) || 0));
       const entry = ensureCartEntry(item);
       entry.qty = safeQty;
-      if (entry.returnedQty > entry.qty) {
-        entry.returnedQty = entry.qty;
-      }
+      if (entry.returnedQty > entry.qty) entry.returnedQty = entry.qty;
       renderGrid();
       updateSummary();
+    }
+
+    function promptCustomQty(item) {
+      const entry = ensureCartEntry(item);
+      const raw = prompt(`Введите количество (${getUnitLabel(item)}) для «${item.name}»:`, String(entry.qty || 1));
+      if (raw === null) return;
+      const num = parseInt(raw, 10);
+      if (isNaN(num) || num < 0) {
+        alert("Введите целое число 0 или больше.");
+        return;
+      }
+      setExactQty(item, num);
     }
 
     function returnOneItem(item) {
@@ -750,9 +720,7 @@
         const img = document.createElement("img");
         img.src = item.photo.trim();
         img.alt = item.name;
-        img.onerror = () => {
-          lightboxImgWrap.innerHTML = '<div style="padding:24px;color:#9aa5b4;font-size:14px;">Фото скоро</div>';
-        };
+        img.onerror = () => { lightboxImgWrap.innerHTML = '<div style="padding:24px;color:#9aa5b4;font-size:14px;">Фото скоро</div>'; };
         lightboxImgWrap.appendChild(img);
       } else {
         lightboxImgWrap.innerHTML = '<div style="padding:24px;color:#9aa5b4;font-size:14px;">Фото скоро</div>';
@@ -770,16 +738,14 @@
       lightboxModal.classList.add("open");
     }
 
-    function closeLightbox() {
-      lightboxModal.classList.remove("open");
-    }
-
+    function closeLightbox() { lightboxModal.classList.remove("open"); }
     lightboxModal.onclick = closeLightbox;
     document.getElementById("closeLightboxBtn").onclick = closeLightbox;
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeLightbox();
         pinModal.classList.remove("open");
+        document.getElementById("shiftModal").classList.remove("open");
       }
     });
 
@@ -804,7 +770,6 @@
     function renderGrid() {
       const gridEl = document.getElementById("grid");
       gridEl.innerHTML = "";
-
       const q = searchQuery.trim().toLowerCase();
       const items = q
         ? ALL_ITEMS.filter((it) => it.name.toLowerCase().includes(q) || it.category.toLowerCase().includes(q))
@@ -821,7 +786,6 @@
         const unitPrice = getUnitPrice(item);
         const piecePrice = getPiecePrice(item);
         const isBox = typeof item.boxQty === "number" && item.boxQty > 0;
-        const allowManualQty = item.category === "Копчёные";
 
         const card = document.createElement("div");
         card.className = "card";
@@ -829,15 +793,12 @@
         const photoBox = document.createElement("div");
         photoBox.className = "photo-box";
         photoBox.onclick = () => openLightbox(item);
-
         if (item.photo && item.photo.trim() !== "") {
           const img = document.createElement("img");
           img.src = item.photo.trim();
           img.alt = item.name;
           img.loading = "lazy";
-          img.onerror = () => {
-            photoBox.innerHTML = "Фото скоро";
-          };
+          img.onerror = () => { photoBox.innerHTML = "Фото скоро"; };
           photoBox.appendChild(img);
         } else {
           photoBox.textContent = "Фото скоро";
@@ -849,19 +810,13 @@
 
         const price = document.createElement("div");
         price.className = "price";
-        if (isBox) {
-          price.textContent = `Коробка ${item.boxQty} шт.: ${formatSum(unitPrice)} сум · 1 шт.: ${formatSum(piecePrice)} сум`;
-        } else if (typeof item.outputKg === "number" && item.outputKg > 0) {
-          price.textContent = `${formatSum(item.price)} сум/кг · выход ${item.outputKg} кг: ${formatSum(unitPrice)} сум`;
-        } else {
-          price.textContent = `${formatSum(unitPrice)} сум`;
-        }
+        if (isBox) price.textContent = `Коробка ${item.boxQty} шт.: ${formatSum(unitPrice)} сум · 1 шт.: ${formatSum(piecePrice)} сум`;
+        else if (typeof item.outputKg === "number" && item.outputKg > 0) price.textContent = `${formatSum(item.price)} сум/кг · выход ${item.outputKg} кг: ${formatSum(unitPrice)} сум`;
+        else price.textContent = `${formatSum(unitPrice)} сум`;
 
         const outputInfo = document.createElement("div");
         outputInfo.className = "output-info";
-        outputInfo.textContent = isBox
-          ? `К оплате за 1 коробку: ${formatSum(unitPrice)} сум`
-          : `Цена за шт./выход: ${formatSum(unitPrice)} сум`;
+        outputInfo.textContent = isBox ? `К оплате за 1 коробку: ${formatSum(unitPrice)} сум` : `Цена за шт./выход: ${formatSum(unitPrice)} сум`;
 
         card.appendChild(photoBox);
         card.appendChild(title);
@@ -874,7 +829,6 @@
           promo.textContent = item.promo;
           card.appendChild(promo);
         }
-
         if (!canReturn) {
           const noRet = document.createElement("div");
           noRet.className = "no-return-note";
@@ -891,36 +845,28 @@
         minusBtn.disabled = entry.qty <= 0;
         minusBtn.onclick = () => changeQty(item, -1);
 
-        controls.appendChild(minusBtn);
+        const qtyInput = document.createElement("input");
+        qtyInput.type = "number";
+        qtyInput.min = "0";
+        qtyInput.step = "1";
+        qtyInput.className = "qty-input";
+        qtyInput.value = entry.qty;
+        qtyInput.onchange = () => setExactQty(item, qtyInput.value);
 
-        if (allowManualQty) {
-          const qtyInput = document.createElement("input");
-          qtyInput.type = "number";
-          qtyInput.min = "0";
-          qtyInput.step = "1";
-          qtyInput.className = "qty-input";
-          qtyInput.value = entry.qty;
-          qtyInput.ariaLabel = `Количество для ${item.name}`;
-          qtyInput.onchange = () => setExactQty(item, qtyInput.value);
-          qtyInput.onkeydown = (e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              setExactQty(item, qtyInput.value);
-            }
-          };
-          controls.appendChild(qtyInput);
-        } else {
-          const qtySpan = document.createElement("span");
-          qtySpan.className = "qty";
-          qtySpan.textContent = entry.qty;
-          controls.appendChild(qtySpan);
-        }
+        const customBtn = document.createElement("button");
+        customBtn.type = "button";
+        customBtn.className = "custom-btn";
+        customBtn.textContent = "Своё";
+        customBtn.onclick = () => promptCustomQty(item);
 
         const plusBtn = document.createElement("button");
         plusBtn.className = "btn";
         plusBtn.textContent = "+";
         plusBtn.onclick = () => changeQty(item, 1);
 
+        controls.appendChild(minusBtn);
+        controls.appendChild(qtyInput);
+        controls.appendChild(customBtn);
         controls.appendChild(plusBtn);
         card.appendChild(controls);
 
@@ -956,9 +902,7 @@
 
     function syncDiscountUI() {
       const activePct = managerUnlocked ? selectedDiscount : 0;
-      discountButtons.forEach((b) => {
-        b.classList.toggle("active", Number(b.dataset.discount) === activePct);
-      });
+      discountButtons.forEach((b) => b.classList.toggle("active", Number(b.dataset.discount) === activePct));
       managerStatus.textContent = managerUnlocked ? "PIN открыт" : "PIN закрыт";
       managerStatus.classList.toggle("unlocked", managerUnlocked);
       lockManagerBtn.style.display = managerUnlocked ? "inline" : "none";
@@ -1043,9 +987,7 @@
         const lineSum = qty * unitPrice - effRet * unitPrice;
         const boxNote = typeof item.boxQty === "number" && item.boxQty > 0 ? ` [кор. ${item.boxQty} шт., 1 шт. ${formatSum(getPiecePrice(item))} сум]` : "";
         const manzurNote = isManzur(item) ? " (без скидки)" : "";
-        lines.push(
-          `${idx + 1}. ${item.name}${boxNote}${manzurNote} — ${qty} ${unitLabel}.${effRet > 0 ? ` (возврат ${effRet} ${unitLabel}.)` : ""} = ${formatSum(lineSum)} сум`
-        );
+        lines.push(`${idx + 1}. ${item.name}${boxNote}${manzurNote} — ${qty} ${unitLabel}.${effRet > 0 ? ` (возврат ${effRet} ${unitLabel}.)` : ""} = ${formatSum(lineSum)} сум`);
       });
       lines.push("", `Позиций: ${totalCount}`);
       if (activePct > 0) {
@@ -1053,9 +995,7 @@
           `Сумма до скидки: ${formatSum(netSum)} сум`,
           `Скидка менеджера (${activePct}%, без Манзур): -${formatSum(discountSum)} сум`
         );
-        if (excludedSum > 0) {
-          lines.push(`В т.ч. Манзур без скидки: ${formatSum(excludedSum)} сум`);
-        }
+        if (excludedSum > 0) lines.push(`В т.ч. Манзур без скидки: ${formatSum(excludedSum)} сум`);
         lines.push(`Итого к оплате: ${formatSum(finalSum)} сум`);
       } else {
         lines.push(`Итого: ${formatSum(finalSum)} сум`);
@@ -1064,10 +1004,11 @@
     }
 
     function refreshOrderPreview() {
-      const region = regionSelect.value.trim() || "не выбран";
-      const company = companyInput.value.trim() || "Точка";
-      const phone = phoneInput.value.trim() || "не указан";
-      orderPreview.textContent = buildOrderPayload(region, company, phone);
+      orderPreview.textContent = buildOrderPayload(
+        regionSelect.value.trim() || "не выбран",
+        companyInput.value.trim() || "Точка",
+        phoneInput.value.trim() || "не указан"
+      );
     }
 
     function validateCheckoutForm() {
@@ -1087,21 +1028,18 @@
         regionSelect.focus();
         return null;
       }
-
       if (company.length < 2) {
         companyInput.classList.add("input-error");
         formError.textContent = "Укажите название фирмы или торговой точки (минимум 2 символа).";
         companyInput.focus();
         return null;
       }
-
       if (digitsOnly.length < 7 || digitsOnly.length > 15) {
         phoneInput.classList.add("input-error");
         formError.textContent = "Введите корректный номер телефона (от 7 до 15 цифр).";
         phoneInput.focus();
         return null;
       }
-
       return { region, company, phone };
     }
 
@@ -1110,23 +1048,17 @@
     phoneInput.addEventListener("input", refreshOrderPreview);
 
     document.getElementById("openCheckoutBtn").onclick = () => {
-      const { totalCount } = getNetTotals();
-      if (!totalCount) {
+      if (!getNetTotals().totalCount) {
         alert("Выберите хотя бы один товар.");
         return;
       }
       formError.textContent = "";
-      regionSelect.classList.remove("input-error");
-      companyInput.classList.remove("input-error");
-      phoneInput.classList.remove("input-error");
       syncDiscountUI();
       refreshOrderPreview();
       checkoutModal.classList.add("open");
     };
 
-    document.getElementById("closeCheckoutBtn").onclick = () => {
-      checkoutModal.classList.remove("open");
-    };
+    document.getElementById("closeCheckoutBtn").onclick = () => checkoutModal.classList.remove("open");
 
     document.getElementById("confirmSendBtn").onclick = async () => {
       const validData = validateCheckoutForm();
@@ -1152,9 +1084,26 @@
         });
 
         const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        // Фиксируем заказ и возвраты в дневной/месячный журнал
+        let salesSum = 0, returnSum = 0;
+        Object.values(cart).forEach(({ item, qty, returnedQty }) => {
+          if (qty <= 0) return;
+          const unitPrice = getUnitPrice(item);
+          const effRet = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
+          salesSum += qty * unitPrice;
+          returnSum += effRet * unitPrice;
+        });
+        const now = new Date();
+        saveLedgerEntry({
+          date: now.toISOString().slice(0, 10),
+          month: now.toISOString().slice(0, 7),
+          company,
+          region,
+          salesSum,
+          returnSum
+        });
 
         Object.keys(cart).forEach((k) => delete cart[k]);
         selectedDiscount = 0;
@@ -1163,14 +1112,11 @@
         renderGrid();
         updateSummary();
         checkoutModal.classList.remove("open");
-        alert("Заказ успешно отправлен!");
+        alert("Заказ успешно отправлен и учтён в итогах смены!");
       } catch (err) {
         let reason = err.message || "Ошибка сети";
-        if (err.name === "AbortError") {
-          reason = "Превышено время ожидания ответа от сервера (12 сек).";
-        } else if (reason === "Failed to fetch") {
-          reason = "Не удалось соединиться со скриптом отправки. Проверьте доступ к Google Apps Script и настройки развёртывания.";
-        }
+        if (err.name === "AbortError") reason = "Превышено время ожидания ответа от сервера (12 сек).";
+        else if (reason === "Failed to fetch") reason = "Не удалось соединиться со скриптом отправки. Проверьте доступ к Google Apps Script.";
         formError.textContent = reason;
         alert("Ошибка: " + reason);
       } finally {

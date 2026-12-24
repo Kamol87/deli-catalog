@@ -10,7 +10,7 @@
     body {
       font-family: system-ui, -apple-system, Arial, sans-serif;
       margin: 0;
-      padding: 12px 12px 104px;
+      padding: 10px 10px 96px;
       background: #0f131a;
       color: #f3f5f7;
     }
@@ -18,47 +18,47 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    h1 { font-size: 18px; margin: 0; line-height: 1.25; }
+    h1 { font-size: 17px; margin: 0; line-height: 1.2; }
     .shift-btn {
       border: 1px solid #3b82f6;
       background: rgba(37, 99, 235, 0.18);
       color: #93c5fd;
       border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 12.5px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
     .search-input {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 9px 12px;
+      border-radius: 10px;
       border: 1px solid #293242;
       background: #161c27;
       color: #fff;
       font-size: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
     }
     .tab {
       border: 1px solid #293242;
       background: #161c27;
       color: #e5e9f0;
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .tab.active {
       background: #2563eb;
@@ -68,71 +68,79 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
     @media (min-width: 760px) {
-      .grid { grid-template-columns: repeat(4, 1fr); }
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     }
     .card {
       background: #161c27;
       border: 1px solid #263042;
-      border-radius: 13px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-width: 0;
     }
     .photo-box {
       width: 100%;
       aspect-ratio: 4 / 3;
-      border-radius: 9px;
+      border-radius: 8px;
       overflow: hidden;
       background: #202938;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #9aa5b4;
-      font-size: 12.5px;
-      margin-bottom: 8px;
+      font-size: 12px;
+      margin-bottom: 7px;
       cursor: zoom-in;
     }
     .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .title { font-size: 13.5px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
-    .price { font-size: 12px; color: #60a5fa; margin-bottom: 4px; }
-    .output-info { font-size: 12px; color: #34d399; margin-bottom: 6px; line-height: 1.3; }
+    .title { font-size: 13px; font-weight: 600; line-height: 1.25; margin-bottom: 3px; }
+    .price { font-size: 11.5px; color: #60a5fa; margin-bottom: 2px; line-height: 1.25; }
+    .output-info { font-size: 11.5px; color: #34d399; margin-bottom: 5px; line-height: 1.25; }
     .promo-badge {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       color: #fcd34d;
-      border-radius: 8px;
-      padding: 5px 7px;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.3;
-      margin-bottom: 7px;
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-size: 10.5px;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    .no-return-note { font-size: 11px; color: #fbbf24; margin-bottom: 6px; }
+    .no-return-note { font-size: 10.5px; color: #fbbf24; margin-bottom: 5px; }
+
+    /* Компактная строка управления */
     .controls {
-      display: flex;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) 32px;
+      gap: 4px;
       align-items: center;
-      justify-content: space-between;
-      gap: 5px;
     }
     .btn {
+      height: 32px;
       border: none;
       border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       background: #273246;
       color: #fff;
+      padding: 0;
     }
     .btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .qty-input {
-      width: 54px;
-      padding: 6px 4px;
+      width: 100%;
+      height: 32px;
+      padding: 0 4px;
       border-radius: 8px;
       border: 1px solid #324059;
       background: #0f141d;
@@ -140,73 +148,63 @@
       font-size: 13.5px;
       font-weight: 700;
       text-align: center;
+      -moz-appearance: textfield;
     }
-    .custom-btn {
-      border: 1px solid #3b82f6;
-      background: #172554;
-      color: #bfdbfe;
-      border-radius: 8px;
-      padding: 6px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
     .return-btn {
-      margin-top: 6px;
+      margin-top: 5px;
       width: 100%;
-      border: 1px solid #3c4b66;
-      background: #1f2838;
-      color: #f3f4f6;
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
+      border: 1px solid #334155;
+      background: #1c2433;
+      color: #cbd5e1;
+      border-radius: 7px;
+      padding: 5px 6px;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
     }
+    .return-btn.has-ret {
+      border-color: #ef4444;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+    }
     .return-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
     .bottom-bar {
       position: fixed;
       left: 0; right: 0; bottom: 0;
       background: #121722;
       border-top: 1px solid #263146;
-      padding: 10px 14px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       z-index: 20;
     }
-    .summary { font-size: 13px; line-height: 1.35; }
+    .summary { font-size: 13px; line-height: 1.3; }
     .checkout-btn {
       background: #16a34a;
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 11px 16px;
+      padding: 10px 16px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 70;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 70;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%;
-      max-width: 430px;
-      background: #161c27;
-      border: 1px solid #2c3950;
-      border-radius: 15px;
-      padding: 16px;
-      max-height: 92vh;
-      overflow-y: auto;
+      width: 100%; max-width: 430px; background: #161c27; border: 1px solid #2c3950;
+      border-radius: 15px; padding: 16px; max-height: 92vh; overflow-y: auto;
     }
     .modal h2 { margin: 0 0 10px; font-size: 18px; }
     .field { margin-bottom: 10px; }
@@ -260,7 +258,7 @@
 </head>
 <body>
   <div class="header-row">
-    <h1>Каталог заказов — Атабеков</h1>
+    <h1>Каталог — Атабеков</h1>
     <button type="button" class="shift-btn" id="openShiftBtn">Итог смены / ЗП</button>
   </div>
 
@@ -276,27 +274,25 @@
     <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
   </div>
 
-  <!-- Модалка Итога смены и ЗП -->
   <div class="modal-backdrop" id="shiftModal">
     <div class="modal">
-      <h2>Итог смены и ЗП (бухгалтерия)</h2>
+      <h2>Итог смены и ЗП</h2>
       <div class="stat-row"><span>Заказов пробито сегодня:</span><strong id="repOrderCount">0</strong></div>
       <div class="stat-row"><span>Продажи за день:</span><strong id="repDaySales">0 сум</strong></div>
       <div class="stat-row"><span>Возвраты за день:</span><strong id="repDayReturns" style="color:#f87171;">0 сум</strong></div>
-      <div class="stat-row"><span>Чистая выручка за смену:</span><strong id="repDayNet" class="accent">0 сум</strong></div>
+      <div class="stat-row"><span>Чистая выручка смены:</span><strong id="repDayNet" class="accent">0 сум</strong></div>
       <div class="stat-row"><span>Чистая выручка за месяц:</span><strong id="repMonthNet">0 сум</strong></div>
       <div class="stat-row"><span>Фикс + дорожные:</span><strong>3 300 000 сум</strong></div>
-      <div class="stat-row"><span>Бонус 3% от выручки месяца:</span><strong id="repBonus">0 сум</strong></div>
-      <div class="stat-row"><span>Зарплата к текущему дню:</span><strong id="repSalary" class="accent">3 300 000 сум</strong></div>
+      <div class="stat-row"><span>Бонус 3% за месяц:</span><strong id="repBonus">0 сум</strong></div>
+      <div class="stat-row"><span>ЗП к текущему дню:</span><strong id="repSalary" class="accent">3 300 000 сум</strong></div>
       <div class="form-error" id="shiftError"></div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" id="closeShiftBtn">Закрыть</button>
-        <button type="button" class="btn-send" id="sendShiftReportBtn">Отправить отчёт смены</button>
+        <button type="button" class="btn-send" id="sendShiftReportBtn">Отправить отчёт</button>
       </div>
     </div>
   </div>
 
-  <!-- Модалка оформления заказа -->
   <div class="modal-backdrop" id="checkoutModal">
     <div class="modal">
       <h2>Оформление заказа</h2>
@@ -341,7 +337,6 @@
     </div>
   </div>
 
-  <!-- Модалка PIN -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal" style="max-width:340px;">
       <h2>PIN-код менеджера</h2>
@@ -357,7 +352,6 @@
     </div>
   </div>
 
-  <!-- Лайтбокс фото -->
   <div class="lightbox-backdrop" id="lightboxModal">
     <div class="lightbox-card" onclick="event.stopPropagation()">
       <button class="lightbox-close" id="closeLightboxBtn" aria-label="Закрыть">×</button>
@@ -523,9 +517,7 @@
       list.map((item) => ({ ...item, category }))
     );
 
-    function isManzur(item) {
-      return String(item.name || "").toLowerCase().includes("манзур");
-    }
+    function isManzur(item) { return String(item.name || "").toLowerCase().includes("манзур"); }
     function getUnitPrice(item) {
       if (item.pricingMode === "fixed") return Math.round(Number(item.price) || 0);
       if (typeof item.boxQty === "number" && item.boxQty > 0) {
@@ -538,17 +530,13 @@
       if (typeof item.boxQty === "number" && item.boxQty > 0) return Math.round(getUnitPrice(item) / item.boxQty);
       return getUnitPrice(item);
     }
-    function getUnitLabel(item) {
-      return typeof item.boxQty === "number" && item.boxQty > 0 ? "кор." : "шт.";
-    }
+    function getUnitLabel(item) { return typeof item.boxQty === "number" && item.boxQty > 0 ? "кор." : "шт."; }
     function isReturnAllowed(item) {
       if (item.returnable === false) return false;
       const lowerName = item.name.toLowerCase();
       return !(lowerName.includes("манзур") || lowerName.includes("нарез"));
     }
-    function formatSum(num) {
-      return Math.round(Number(num || 0)).toLocaleString("ru-RU").replace(/,/g, " ");
-    }
+    function formatSum(num) { return Math.round(Number(num || 0)).toLocaleString("ru-RU").replace(/,/g, " "); }
     function ensureCartEntry(item) {
       if (!cart[item.id]) cart[item.id] = { item, qty: 0, returnedQty: 0 };
       return cart[item.id];
@@ -580,18 +568,10 @@
       const now = new Date();
       const today = now.toISOString().slice(0, 10);
       const month = now.toISOString().slice(0, 7);
-
       let orderCount = 0, daySales = 0, dayReturns = 0, monthSales = 0, monthReturns = 0;
       for (const e of ledger) {
-        if (e.month === month) {
-          monthSales += Number(e.salesSum || 0);
-          monthReturns += Number(e.returnSum || 0);
-        }
-        if (e.date === today) {
-          orderCount += 1;
-          daySales += Number(e.salesSum || 0);
-          dayReturns += Number(e.returnSum || 0);
-        }
+        if (e.month === month) { monthSales += Number(e.salesSum || 0); monthReturns += Number(e.returnSum || 0); }
+        if (e.date === today) { orderCount += 1; daySales += Number(e.salesSum || 0); dayReturns += Number(e.returnSum || 0); }
       }
       const dayNet = daySales - dayReturns;
       const monthNet = monthSales - monthReturns;
@@ -633,8 +613,7 @@
 
     document.getElementById("sendShiftReportBtn").onclick = async () => {
       const btn = document.getElementById("sendShiftReportBtn");
-      btn.disabled = true;
-      btn.textContent = "Отправка...";
+      btn.disabled = true; btn.textContent = "Отправка...";
       document.getElementById("shiftError").textContent = "";
       try {
         const params = new URLSearchParams({ text: buildShiftReportText(), type: "shift_report" });
@@ -649,8 +628,7 @@
       } catch (err) {
         document.getElementById("shiftError").textContent = err.message || "Ошибка отправки";
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Отправить отчёт смены";
+        btn.disabled = false; btn.textContent = "Отправить отчёт";
       }
     };
 
@@ -660,8 +638,7 @@
       if (nextQty < 0) return;
       entry.qty = nextQty;
       if (entry.returnedQty > entry.qty) entry.returnedQty = entry.qty;
-      renderGrid();
-      updateSummary();
+      renderGrid(); updateSummary();
     }
 
     function setExactQty(item, nextQty) {
@@ -669,20 +646,7 @@
       const entry = ensureCartEntry(item);
       entry.qty = safeQty;
       if (entry.returnedQty > entry.qty) entry.returnedQty = entry.qty;
-      renderGrid();
-      updateSummary();
-    }
-
-    function promptCustomQty(item) {
-      const entry = ensureCartEntry(item);
-      const raw = prompt(`Введите количество (${getUnitLabel(item)}) для «${item.name}»:`, String(entry.qty || 1));
-      if (raw === null) return;
-      const num = parseInt(raw, 10);
-      if (isNaN(num) || num < 0) {
-        alert("Введите целое число 0 или больше.");
-        return;
-      }
-      setExactQty(item, num);
+      renderGrid(); updateSummary();
     }
 
     function returnOneItem(item) {
@@ -696,8 +660,7 @@
         return;
       }
       entry.returnedQty += 1;
-      renderGrid();
-      updateSummary();
+      renderGrid(); updateSummary();
     }
 
     function updateSummary() {
@@ -718,8 +681,7 @@
       lightboxImgWrap.innerHTML = "";
       if (item.photo && item.photo.trim() !== "") {
         const img = document.createElement("img");
-        img.src = item.photo.trim();
-        img.alt = item.name;
+        img.src = item.photo.trim(); img.alt = item.name;
         img.onerror = () => { lightboxImgWrap.innerHTML = '<div style="padding:24px;color:#9aa5b4;font-size:14px;">Фото скоро</div>'; };
         lightboxImgWrap.appendChild(img);
       } else {
@@ -757,11 +719,8 @@
         btn.className = "tab" + (!searchQuery && cat === activeCategory ? " active" : "");
         btn.textContent = cat;
         btn.onclick = () => {
-          searchQuery = "";
-          document.getElementById("searchInput").value = "";
-          activeCategory = cat;
-          renderTabs();
-          renderGrid();
+          searchQuery = ""; document.getElementById("searchInput").value = "";
+          activeCategory = cat; renderTabs(); renderGrid();
         };
         tabsEl.appendChild(btn);
       });
@@ -795,9 +754,7 @@
         photoBox.onclick = () => openLightbox(item);
         if (item.photo && item.photo.trim() !== "") {
           const img = document.createElement("img");
-          img.src = item.photo.trim();
-          img.alt = item.name;
-          img.loading = "lazy";
+          img.src = item.photo.trim(); img.alt = item.name; img.loading = "lazy";
           img.onerror = () => { photoBox.innerHTML = "Фото скоро"; };
           photoBox.appendChild(img);
         } else {
@@ -806,17 +763,17 @@
 
         const title = document.createElement("div");
         title.className = "title";
-        title.textContent = isBox ? `${item.name} (кор. ${item.boxQty} шт.)` : item.name;
+        title.textContent = isBox ? `${item.name} (кор. ${item.boxQty})` : item.name;
 
         const price = document.createElement("div");
         price.className = "price";
-        if (isBox) price.textContent = `Коробка ${item.boxQty} шт.: ${formatSum(unitPrice)} сум · 1 шт.: ${formatSum(piecePrice)} сум`;
-        else if (typeof item.outputKg === "number" && item.outputKg > 0) price.textContent = `${formatSum(item.price)} сум/кг · выход ${item.outputKg} кг: ${formatSum(unitPrice)} сум`;
+        if (isBox) price.textContent = `Кор.: ${formatSum(unitPrice)} · 1 шт.: ${formatSum(piecePrice)}`;
+        else if (typeof item.outputKg === "number" && item.outputKg > 0) price.textContent = `${formatSum(item.price)}/кг · вых. ${item.outputKg}`;
         else price.textContent = `${formatSum(unitPrice)} сум`;
 
         const outputInfo = document.createElement("div");
         outputInfo.className = "output-info";
-        outputInfo.textContent = isBox ? `К оплате за 1 коробку: ${formatSum(unitPrice)} сум` : `Цена за шт./выход: ${formatSum(unitPrice)} сум`;
+        outputInfo.textContent = `К оплате: ${formatSum(unitPrice)} сум`;
 
         card.appendChild(photoBox);
         card.appendChild(title);
@@ -832,7 +789,7 @@
         if (!canReturn) {
           const noRet = document.createElement("div");
           noRet.className = "no-return-note";
-          noRet.textContent = "Возврат не предусмотрен";
+          noRet.textContent = "Без возврата";
           card.appendChild(noRet);
         }
 
@@ -840,38 +797,26 @@
         controls.className = "controls";
 
         const minusBtn = document.createElement("button");
-        minusBtn.className = "btn";
-        minusBtn.textContent = "−";
+        minusBtn.className = "btn"; minusBtn.textContent = "−";
         minusBtn.disabled = entry.qty <= 0;
         minusBtn.onclick = () => changeQty(item, -1);
 
         const qtyInput = document.createElement("input");
-        qtyInput.type = "number";
-        qtyInput.min = "0";
-        qtyInput.step = "1";
-        qtyInput.className = "qty-input";
-        qtyInput.value = entry.qty;
+        qtyInput.type = "number"; qtyInput.min = "0"; qtyInput.step = "1";
+        qtyInput.className = "qty-input"; qtyInput.value = entry.qty;
         qtyInput.onchange = () => setExactQty(item, qtyInput.value);
 
-        const customBtn = document.createElement("button");
-        customBtn.type = "button";
-        customBtn.className = "custom-btn";
-        customBtn.textContent = "Своё";
-        customBtn.onclick = () => promptCustomQty(item);
-
         const plusBtn = document.createElement("button");
-        plusBtn.className = "btn";
-        plusBtn.textContent = "+";
+        plusBtn.className = "btn"; plusBtn.textContent = "+";
         plusBtn.onclick = () => changeQty(item, 1);
 
         controls.appendChild(minusBtn);
         controls.appendChild(qtyInput);
-        controls.appendChild(customBtn);
         controls.appendChild(plusBtn);
         card.appendChild(controls);
 
         const retBtn = document.createElement("button");
-        retBtn.className = "return-btn";
+        retBtn.className = "return-btn" + (entry.returnedQty > 0 ? " has-ret" : "");
         retBtn.textContent = entry.returnedQty > 0 ? `Возврат: ${entry.returnedQty}` : "Возврат";
         retBtn.disabled = !canReturn || entry.returnedQty >= entry.qty || entry.qty <= 0;
         retBtn.onclick = () => returnOneItem(item);
@@ -882,9 +827,7 @@
     }
 
     document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderTabs();
-      renderGrid();
+      searchQuery = e.target.value; renderTabs(); renderGrid();
     });
 
     const checkoutModal = document.getElementById("checkoutModal");
@@ -911,75 +854,31 @@
     discountButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const pct = Number(btn.dataset.discount) || 0;
-        if (pct === 0) {
-          selectedDiscount = 0;
-          syncDiscountUI();
-          updateSummary();
-          refreshOrderPreview();
-          return;
-        }
+        if (pct === 0) { selectedDiscount = 0; syncDiscountUI(); updateSummary(); refreshOrderPreview(); return; }
         if (!managerUnlocked) {
-          pendingDiscount = pct;
-          pinInput.value = "";
-          pinError.textContent = "";
-          pinModal.classList.add("open");
-          pinInput.focus();
-          return;
+          pendingDiscount = pct; pinInput.value = ""; pinError.textContent = "";
+          pinModal.classList.add("open"); pinInput.focus(); return;
         }
-        selectedDiscount = pct;
-        syncDiscountUI();
-        updateSummary();
-        refreshOrderPreview();
+        selectedDiscount = pct; syncDiscountUI(); updateSummary(); refreshOrderPreview();
       });
     });
 
     lockManagerBtn.addEventListener("click", () => {
-      managerUnlocked = false;
-      selectedDiscount = 0;
-      pendingDiscount = 0;
-      syncDiscountUI();
-      updateSummary();
-      refreshOrderPreview();
+      managerUnlocked = false; selectedDiscount = 0; pendingDiscount = 0;
+      syncDiscountUI(); updateSummary(); refreshOrderPreview();
     });
-
-    document.getElementById("closePinBtn").addEventListener("click", () => {
-      pendingDiscount = 0;
-      pinModal.classList.remove("open");
-    });
-
+    document.getElementById("closePinBtn").addEventListener("click", () => { pendingDiscount = 0; pinModal.classList.remove("open"); });
     document.getElementById("confirmPinBtn").addEventListener("click", () => {
-      if (pinInput.value.trim() !== MANAGER_PIN) {
-        pinError.textContent = "Неверный PIN-код.";
-        pinInput.focus();
-        return;
-      }
-      managerUnlocked = true;
-      selectedDiscount = pendingDiscount || 5;
-      pendingDiscount = 0;
-      pinModal.classList.remove("open");
-      syncDiscountUI();
-      updateSummary();
-      refreshOrderPreview();
+      if (pinInput.value.trim() !== MANAGER_PIN) { pinError.textContent = "Неверный PIN-код."; pinInput.focus(); return; }
+      managerUnlocked = true; selectedDiscount = pendingDiscount || 5; pendingDiscount = 0;
+      pinModal.classList.remove("open"); syncDiscountUI(); updateSummary(); refreshOrderPreview();
     });
-
-    pinInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        document.getElementById("confirmPinBtn").click();
-      }
-    });
+    pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("confirmPinBtn").click(); } });
 
     function buildOrderPayload(region, company, phone) {
       const entries = Object.values(cart).filter((x) => x.qty > 0);
       const { totalCount, netSum, excludedSum, activePct, discountSum, finalSum } = getNetTotals();
-      const lines = [
-        "Заказ из каталога — Атабеков",
-        `Регион: ${region}`,
-        `Фирма / точка: ${company}`,
-        `Телефон: ${phone}`,
-        "",
-        "Позиции:"
-      ];
+      const lines = ["Заказ из каталога — Атабеков", `Регион: ${region}`, `Фирма / точка: ${company}`, `Телефон: ${phone}`, "", "Позиции:"];
       entries.forEach(({ item, qty, returnedQty }, idx) => {
         const unitPrice = getUnitPrice(item);
         const unitLabel = getUnitLabel(item);
@@ -991,10 +890,7 @@
       });
       lines.push("", `Позиций: ${totalCount}`);
       if (activePct > 0) {
-        lines.push(
-          `Сумма до скидки: ${formatSum(netSum)} сум`,
-          `Скидка менеджера (${activePct}%, без Манзур): -${formatSum(discountSum)} сум`
-        );
+        lines.push(`Сумма до скидки: ${formatSum(netSum)} сум`, `Скидка менеджера (${activePct}%, без Манзур): -${formatSum(discountSum)} сум`);
         if (excludedSum > 0) lines.push(`В т.ч. Манзур без скидки: ${formatSum(excludedSum)} сум`);
         lines.push(`Итого к оплате: ${formatSum(finalSum)} сум`);
       } else {
@@ -1012,34 +908,13 @@
     }
 
     function validateCheckoutForm() {
-      const region = regionSelect.value.trim();
-      const company = companyInput.value.trim();
-      const phone = phoneInput.value.trim();
+      const region = regionSelect.value.trim(), company = companyInput.value.trim(), phone = phoneInput.value.trim();
       const digitsOnly = phone.replace(/\D/g, "");
-
-      regionSelect.classList.remove("input-error");
-      companyInput.classList.remove("input-error");
-      phoneInput.classList.remove("input-error");
+      regionSelect.classList.remove("input-error"); companyInput.classList.remove("input-error"); phoneInput.classList.remove("input-error");
       formError.textContent = "";
-
-      if (!region) {
-        regionSelect.classList.add("input-error");
-        formError.textContent = "Выберите регион.";
-        regionSelect.focus();
-        return null;
-      }
-      if (company.length < 2) {
-        companyInput.classList.add("input-error");
-        formError.textContent = "Укажите название фирмы или торговой точки (минимум 2 символа).";
-        companyInput.focus();
-        return null;
-      }
-      if (digitsOnly.length < 7 || digitsOnly.length > 15) {
-        phoneInput.classList.add("input-error");
-        formError.textContent = "Введите корректный номер телефона (от 7 до 15 цифр).";
-        phoneInput.focus();
-        return null;
-      }
+      if (!region) { regionSelect.classList.add("input-error"); formError.textContent = "Выберите регион."; regionSelect.focus(); return null; }
+      if (company.length < 2) { companyInput.classList.add("input-error"); formError.textContent = "Укажите название фирмы или точки."; companyInput.focus(); return null; }
+      if (digitsOnly.length < 7 || digitsOnly.length > 15) { phoneInput.classList.add("input-error"); formError.textContent = "Введите корректный номер телефона."; phoneInput.focus(); return null; }
       return { region, company, phone };
     }
 
@@ -1048,88 +923,59 @@
     phoneInput.addEventListener("input", refreshOrderPreview);
 
     document.getElementById("openCheckoutBtn").onclick = () => {
-      if (!getNetTotals().totalCount) {
-        alert("Выберите хотя бы один товар.");
-        return;
-      }
-      formError.textContent = "";
-      syncDiscountUI();
-      refreshOrderPreview();
-      checkoutModal.classList.add("open");
+      if (!getNetTotals().totalCount) { alert("Выберите хотя бы один товар."); return; }
+      formError.textContent = ""; syncDiscountUI(); refreshOrderPreview(); checkoutModal.classList.add("open");
     };
-
     document.getElementById("closeCheckoutBtn").onclick = () => checkoutModal.classList.remove("open");
 
     document.getElementById("confirmSendBtn").onclick = async () => {
       const validData = validateCheckoutForm();
       if (!validData) return;
-
       const { region, company, phone } = validData;
       const sendBtn = document.getElementById("confirmSendBtn");
-      sendBtn.disabled = true;
-      sendBtn.textContent = "Отправка...";
-
+      sendBtn.disabled = true; sendBtn.textContent = "Отправка...";
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
-
       try {
         const text = buildOrderPayload(region, company, phone);
         const params = new URLSearchParams({ text });
-
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
           body: params.toString(),
           signal: controller.signal
         });
-
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
-        // Фиксируем заказ и возвраты в дневной/месячный журнал
         let salesSum = 0, returnSum = 0;
         Object.values(cart).forEach(({ item, qty, returnedQty }) => {
           if (qty <= 0) return;
           const unitPrice = getUnitPrice(item);
           const effRet = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
-          salesSum += qty * unitPrice;
-          returnSum += effRet * unitPrice;
+          salesSum += qty * unitPrice; returnSum += effRet * unitPrice;
         });
         const now = new Date();
-        saveLedgerEntry({
-          date: now.toISOString().slice(0, 10),
-          month: now.toISOString().slice(0, 7),
-          company,
-          region,
-          salesSum,
-          returnSum
-        });
+        saveLedgerEntry({ date: now.toISOString().slice(0, 10), month: now.toISOString().slice(0, 7), company, region, salesSum, returnSum });
 
         Object.keys(cart).forEach((k) => delete cart[k]);
-        selectedDiscount = 0;
-        managerUnlocked = false;
-        syncDiscountUI();
-        renderGrid();
-        updateSummary();
+        selectedDiscount = 0; managerUnlocked = false;
+        syncDiscountUI(); renderGrid(); updateSummary();
         checkoutModal.classList.remove("open");
-        alert("Заказ успешно отправлен и учтён в итогах смены!");
+        alert("Заказ отправлен и учтён в итогах смены!");
       } catch (err) {
         let reason = err.message || "Ошибка сети";
-        if (err.name === "AbortError") reason = "Превышено время ожидания ответа от сервера (12 сек).";
-        else if (reason === "Failed to fetch") reason = "Не удалось соединиться со скриптом отправки. Проверьте доступ к Google Apps Script.";
+        if (err.name === "AbortError") reason = "Превышено время ожидания (12 сек).";
+        else if (reason === "Failed to fetch") reason = "Не удалось соединиться со скриптом отправки.";
         formError.textContent = reason;
         alert("Ошибка: " + reason);
       } finally {
         clearTimeout(timeoutId);
-        sendBtn.disabled = false;
-        sendBtn.textContent = "Отправить заказ";
+        sendBtn.disabled = false; sendBtn.textContent = "Отправить заказ";
       }
     };
 
-    syncDiscountUI();
-    renderTabs();
-    renderGrid();
-    updateSummary();
+    syncDiscountUI(); renderTabs(); renderGrid(); updateSummary();
   </script>
 </body>
 </html>

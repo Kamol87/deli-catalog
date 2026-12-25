@@ -118,7 +118,6 @@
     }
     .no-return-note { font-size: 10.5px; color: #fbbf24; margin-bottom: 5px; }
 
-    /* Компактная строка управления */
     .controls {
       display: grid;
       grid-template-columns: 32px minmax(0, 1fr) 32px;
@@ -511,7 +510,18 @@
     let managerUnlocked = false;
     let pendingDiscount = 0;
     const cart = {};
-    let ledger = JSON.parse(localStorage.getItem(LEDGER_STORAGE_KEY) || "[]");
+
+    function loadLedger() {
+      try {
+        const raw = localStorage.getItem(LEDGER_STORAGE_KEY);
+        const parsed = JSON.parse(raw || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    let ledger = loadLedger();
 
     const ALL_ITEMS = Object.entries(CATALOG).flatMap(([category, list]) =>
       list.map((item) => ({ ...item, category }))
@@ -542,9 +552,13 @@
       return cart[item.id];
     }
 
+    function getActiveEntries() {
+      return Object.values(cart).filter((x) => x && Number(x.qty) > 0);
+    }
+
     function getNetTotals() {
       let totalCount = 0, eligibleSum = 0, excludedSum = 0;
-      Object.values(cart).forEach(({ item, qty, returnedQty }) => {
+      getActiveEntries().forEach(({ item, qty, returnedQty }) => {
         totalCount += qty;
         const unitPrice = getUnitPrice(item);
         const effRet = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
@@ -561,7 +575,10 @@
 
     function saveLedgerEntry(entry) {
       ledger.unshift(entry);
-      localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(ledger.slice(0, 500)));
+      ledger = ledger.slice(0, 500);
+      try {
+        localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(ledger));
+      } catch (_) {}
     }
 
     function calcAccounting() {
@@ -641,12 +658,13 @@
       renderGrid(); updateSummary();
     }
 
-    function setExactQty(item, nextQty) {
+    function setExactQty(item, nextQty, rerender = true) {
       const safeQty = Math.max(0, Math.floor(Number(nextQty) || 0));
       const entry = ensureCartEntry(item);
       entry.qty = safeQty;
       if (entry.returnedQty > entry.qty) entry.returnedQty = entry.qty;
-      renderGrid(); updateSummary();
+      if (rerender) renderGrid();
+      updateSummary();
     }
 
     function returnOneItem(item) {
@@ -707,6 +725,7 @@
       if (e.key === "Escape") {
         closeLightbox();
         pinModal.classList.remove("open");
+        checkoutModal.classList.remove("open");
         document.getElementById("shiftModal").classList.remove("open");
       }
     });
@@ -804,7 +823,8 @@
         const qtyInput = document.createElement("input");
         qtyInput.type = "number"; qtyInput.min = "0"; qtyInput.step = "1";
         qtyInput.className = "qty-input"; qtyInput.value = entry.qty;
-        qtyInput.onchange = () => setExactQty(item, qtyInput.value);
+        qtyInput.oninput = () => setExactQty(item, qtyInput.value, false);
+        qtyInput.onchange = () => setExactQty(item, qtyInput.value, true);
 
         const plusBtn = document.createElement("button");
         plusBtn.className = "btn"; plusBtn.textContent = "+";
@@ -876,7 +896,7 @@
     pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("confirmPinBtn").click(); } });
 
     function buildOrderPayload(region, company, phone) {
-      const entries = Object.values(cart).filter((x) => x.qty > 0);
+      const entries = getActiveEntries();
       const { totalCount, netSum, excludedSum, activePct, discountSum, finalSum } = getNetTotals();
       const lines = ["Заказ из каталога — Атабеков", `Регион: ${region}`, `Фирма / точка: ${company}`, `Телефон: ${phone}`, "", "Позиции:"];
       entries.forEach(({ item, qty, returnedQty }, idx) => {
@@ -912,6 +932,7 @@
       const digitsOnly = phone.replace(/\D/g, "");
       regionSelect.classList.remove("input-error"); companyInput.classList.remove("input-error"); phoneInput.classList.remove("input-error");
       formError.textContent = "";
+      if (!getActiveEntries().length) { formError.textContent = "Корзина пуста. Выберите хотя бы один товар."; return null; }
       if (!region) { regionSelect.classList.add("input-error"); formError.textContent = "Выберите регион."; regionSelect.focus(); return null; }
       if (company.length < 2) { companyInput.classList.add("input-error"); formError.textContent = "Укажите название фирмы или точки."; companyInput.focus(); return null; }
       if (digitsOnly.length < 7 || digitsOnly.length > 15) { phoneInput.classList.add("input-error"); formError.textContent = "Введите корректный номер телефона."; phoneInput.focus(); return null; }
@@ -923,7 +944,7 @@
     phoneInput.addEventListener("input", refreshOrderPreview);
 
     document.getElementById("openCheckoutBtn").onclick = () => {
-      if (!getNetTotals().totalCount) { alert("Выберите хотя бы один товар."); return; }
+      if (!getActiveEntries().length) { alert("Выберите хотя бы один товар."); return; }
       formError.textContent = ""; syncDiscountUI(); refreshOrderPreview(); checkoutModal.classList.add("open");
     };
     document.getElementById("closeCheckoutBtn").onclick = () => checkoutModal.classList.remove("open");
@@ -949,8 +970,7 @@
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
         let salesSum = 0, returnSum = 0;
-        Object.values(cart).forEach(({ item, qty, returnedQty }) => {
-          if (qty <= 0) return;
+        getActiveEntries().forEach(({ item, qty, returnedQty }) => {
           const unitPrice = getUnitPrice(item);
           const effRet = isReturnAllowed(item) ? Math.min(returnedQty, qty) : 0;
           salesSum += qty * unitPrice; returnSum += effRet * unitPrice;
